@@ -43,10 +43,10 @@ export async function GET() {
 
   const items = (favorites || []).map((fav: any) => {
     const product = fav.barcode ? productMap.get(fav.barcode) : undefined
-    return transformLogToCard(
+    return { ...transformLogToCard(
       { product_name: fav.product_name, barcode: fav.barcode, brand: fav.brand, image_url: fav.image_url, health_score: fav.health_score },
       product ? { brand: product.brand, image_url: product.image_url, health_score: product.health_score } : undefined
-    )
+    ), id: fav.id }
   })
 
   return NextResponse.json({ success: true, favorites: items })

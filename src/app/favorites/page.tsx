@@ -1,14 +1,23 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
 import { ProductCard } from '@/components/ProductCard'
 import { SkeletonCard } from '@/components/Skeleton'
-import { Heart } from 'lucide-react'
+import { Heart, Trash } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 export default function Favorites() {
   const router = useRouter()
+  const queryClient = useQueryClient()
+  async function removeFavorite(item: Record<string, unknown>) {
+    if (!item.id) { toast.error('This favorite cannot be removed'); return }
+    const r = await fetch(`/api/favorites?id=${encodeURIComponent(String(item.id))}`, { method: 'DELETE' })
+    if (!r.ok) { toast.error('Could not remove favorite'); return }
+    toast.success('Removed from favorites')
+    queryClient.invalidateQueries({ queryKey: ['favorites'] })
+  }
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['favorites'],
@@ -43,8 +52,9 @@ export default function Favorites() {
       ) : (
         <div className="stack--sm">
           {items.map((item: Record<string, unknown>, i: number) => (
+            <div key={(item.product as { barcode?: string })?.barcode ?? i} className="row--sm" style={{ alignItems: 'stretch' }}>
+            <div className="flex-1" style={{ minWidth: 0 }}>
             <ProductCard
-              key={(item.product as { barcode?: string })?.barcode ?? i}
               product={item.product as { name: string; brand: string; image_url?: string }}
               analysis={item.analysis as { health_score: number; health_rating: 'healthy' | 'moderate' | 'unhealthy' }}
               onClick={() => {
@@ -53,6 +63,12 @@ export default function Favorites() {
                 else router.push('/search');
               }}
             />
+            </div>
+            <button type="button" aria-label="Remove from favorites" className="icon-btn"
+              style={{ alignSelf: 'center', color: 'var(--rust)' }} onClick={() => removeFavorite(item)}>
+              <Trash size={17} />
+            </button>
+            </div>
           ))}
         </div>
       )}

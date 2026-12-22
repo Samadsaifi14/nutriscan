@@ -44,7 +44,8 @@ export async function GET(req: NextRequest) {
 
     const scans = (logs || []).map((log: any) => {
       const product = log.barcode ? productMap.get(log.barcode) : undefined
-      return transformLogToCard(log, product ? { brand: product.brand, image_url: product.image_url, health_score: product.health_score } : undefined)
+      return { ...transformLogToCard(log, product ? { brand: product.brand, image_url: product.image_url, health_score: product.health_score } : undefined),
+        id: log.id, source: 'food_log', scanned_at: log.logged_at }
     })
 
     const { data: history } = await supabaseAdmin
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
     const historyCards = (history || []).map((h: any) => ({
       product: { barcode: h.barcode, name: h.product_name || 'Product', brand: h.brand || '', image_url: h.image_url },
       analysis: { health_score: h.health_score ?? 5, health_rating: h.health_rating || 'moderate' },
-      scanned_at: h.scanned_at,
+      scanned_at: h.scanned_at, id: h.id, source: 'scan_history',
     }))
     const seen = new Set(historyCards.map((c: any) => c.product.barcode))
     const merged = [...historyCards, ...scans.filter((c: any) => !seen.has(c.product?.barcode))]
@@ -158,4 +159,32 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     )
   }
+}
+// DELETE handler — remove one history entry (?source=scan_history|food_log&id=)
+// or the whole history (?all=1). Favorites and profile are untouched.
+export async function DELETE(req: NextRequest) {
+  const auth = await requireAuth()
+  if ('response' in auth) return auth.response
+  const params = req.nextUrl.searchParams
+  const missingTable = (msg: string) => /relation .* does not exist|schema cache/i.test(msg)
+  if (params.get('all') === '1') {
+    const errors: string[] = []
+    for (const table of ['scan_history', 'food_logs']) {
+      const { error } = await supabaseAdmin.from(table).delete().eq('user_id', auth.userId)
+      if (error && !missingTable(error.message)) errors.push(`${table}: ${error.message}`)
+    }
+    if (errors.length) return NextResponse.json({ success: false, error: errors.join('; ') }, { status: 500 })
+    return NextResponse.json({ success: true })
+  }
+  const id = params.get('id')
+  const source = params.get('source')
+  if (!id || (source !== 'scan_history' && source !== 'food_log')) {
+    return NextResponse.json({ success: false, error: 'Missing id or source' }, { status: 400 })
+  }
+  const table = source === 'scan_history' ? 'scan_history' : 'food_logs'
+  const { error } = await supabaseAdmin.from(table).delete().eq('id', id).eq('user_id', auth.userId)
+  if (error && !missingTable(error.message)) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 })
+  }
+  return NextResponse.json({ success: true })
 }

@@ -20,7 +20,11 @@ and `/auth/signin` says setup is pending (no lock-out).
 
 ## 2. Supabase
 1. SQL Editor → run `supabase/migrations/024_auth_profile_history_rls.sql`
-   (adds `bmr`/`tdee`, `scan_history` table, own-row RLS policies).
+   (adds `bmr`/`tdee`, `scan_history` table, own-row RLS policies), then
+   `supabase/migrations/025_avatar_leaderboard_opt_in.sql` (adds
+   `avatar_style`, `leaderboard_opt_in`). Until 025 runs, avatar choice and
+   leaderboard opt-in persist inside `food_preferences` jsonb and are merged
+   back by the API, so nothing breaks.
 2. Env vars (already used by the app): `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public, RLS-constrained),
    `SUPABASE_SERVICE_ROLE_KEY` (server only — never expose client-side).

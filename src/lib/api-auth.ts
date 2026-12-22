@@ -4,7 +4,7 @@ import { ANONYMOUS_USER_ID } from '@/lib/config'
 import { authConfigured, authOptions } from '@/lib/auth'
 import { checkRateLimit } from '@/lib/rateLimit'
 
-export type AuthSession = { userId: string; email?: string | null; name?: string | null }
+export type AuthSession = { userId: string; email?: string | null; name?: string | null; image?: string | null }
 
 /** Real Google session when auth is configured; legacy anonymous session
  *  only while OAuth env vars are not yet set (see docs/AUTH_SUPABASE_SETUP.md). */
@@ -13,7 +13,7 @@ export async function getAuthSession(): Promise<AuthSession | null> {
   const session = await getServerSession(authOptions)
   const id = (session?.user as { id?: string } | undefined)?.id
   if (!id) return null
-  return { userId: id, email: session?.user?.email, name: session?.user?.name }
+  return { userId: id, email: session?.user?.email, name: session?.user?.name, image: session?.user?.image }
 }
 
 export function getUserId(session: AuthSession | null): string {

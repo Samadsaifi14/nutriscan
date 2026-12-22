@@ -31,6 +31,7 @@ export async function GET(req: NextRequest) {
       profile: profile || null,
       food_logs: foodLogs || [],
       scan_history: (await supabaseAdmin.from('scan_history').select('*').eq('user_id', userId).order('scanned_at', { ascending: false })).data || [],
+      favorites: (await supabaseAdmin.from('meal_favorites').select('*').eq('user_id', userId)).data || [],
     },
   }
 

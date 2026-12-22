@@ -4,6 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Home, Search, Clock, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useSession } from "next-auth/react";
+import { UserAvatar } from "@/components/UserAvatar";
 
 const TABS = [
   { key: "home", label: "Home", icon: Home, href: "/dashboard", match: ["/dashboard", "/insights", "/leaderboard"] },
@@ -18,6 +20,7 @@ const HIDDEN_PREFIXES = ["/auth", "/signin", "/legal", "/admin"];
 export function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
+  const { data: session, status } = useSession();
 
   if (pathname === "/" || HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) {
     return null;
@@ -49,7 +52,9 @@ export function BottomNav() {
                 transition={{ type: "spring", stiffness: 380, damping: 30 }}
               />
             )}
-            {Icon && <Icon className="bottom-nav__icon" strokeWidth={isActive ? 2.4 : 2} />}
+            {tab.key === "profile" && status === "authenticated" ? (
+              <UserAvatar name={session?.user?.name} email={session?.user?.email} imageUrl={session?.user?.image} size={24} />
+            ) : Icon && <Icon className="bottom-nav__icon" strokeWidth={isActive ? 2.4 : 2} />}
             <span className="bottom-nav__label">{tab.label}</span>
           </button>
         );

@@ -1,14 +1,23 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
 import { ProductCard } from '@/components/ProductCard'
 import { SkeletonCard } from '@/components/Skeleton'
-import { Clock } from 'lucide-react'
+import { Clock, Trash } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 export default function ScanHistory() {
   const router = useRouter()
+  const queryClient = useQueryClient()
+  async function removeEntry(scan: Record<string, unknown>) {
+    if (!scan.id || !scan.source) { toast.error('This entry cannot be removed'); return }
+    const r = await fetch(`/api/log?id=${encodeURIComponent(String(scan.id))}&source=${encodeURIComponent(String(scan.source))}`, { method: 'DELETE' })
+    if (!r.ok) { toast.error('Could not remove entry'); return }
+    toast.success('Removed from history')
+    queryClient.invalidateQueries({ queryKey: ['scanHistory'] })
+  }
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['scanHistory'],
@@ -53,6 +62,8 @@ export default function ScanHistory() {
                 {new Date(String(scan.scanned_at ?? scan.created_at)).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
               </p>
             )}
+            <div className="row--sm" style={{ alignItems: 'stretch' }}>
+            <div className="flex-1" style={{ minWidth: 0 }}>
             <ProductCard
               product={scan.product as { name: string; brand: string; image_url?: string }}
               analysis={scan.analysis as { health_score: number; health_rating: 'healthy' | 'moderate' | 'unhealthy' }}
@@ -63,6 +74,12 @@ export default function ScanHistory() {
                 else router.push(name ? `/search` : '/scan');
               }}
             />
+            </div>
+            <button type="button" aria-label="Remove from history" className="icon-btn"
+              style={{ alignSelf: 'center', color: 'var(--rust)' }} onClick={() => removeEntry(scan)}>
+              <Trash size={17} />
+            </button>
+            </div>
             </div>
           ))}
         </div>

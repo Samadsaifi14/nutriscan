@@ -141,3 +141,6 @@ button{-webkit-tap-highlight-color:transparent}
 .fab-menu{position:fixed;left:50%;transform:translateX(-50%);z-index:var(--z-fab);display:flex;gap:10px}
 .fab-menu a{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:var(--r-full);background:#fff;border:1px solid var(--border-2);box-shadow:0 12px 30px rgba(34,57,46,.16);font-size:13px;font-weight:700;color:var(--cream);text-decoration:none}
 .fab-menu a:active{transform:scale(.96)}
+.modal-scrim{position:fixed;inset:0;z-index:var(--z-modal);background:rgba(34,57,46,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.modal-card{background:var(--surface);border-radius:var(--r-xl);padding:var(--sp-6);width:min(100%,480px);box-shadow:0 24px 60px rgba(34,57,46,.25)}
+@media(min-width:640px){.modal-scrim{align-items:center}}

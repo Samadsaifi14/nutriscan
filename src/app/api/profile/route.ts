@@ -5,6 +5,8 @@ import { z } from 'zod'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { requireAuth } from '@/lib/api-auth'
 import { computeHealthMetrics } from '@/lib/health-metrics'
+import { isAvatarStyle } from '@/lib/avatar'
+import { readPreferenceFlag, readPreferenceString } from '@/lib/account'
 
 const ProfileSchema = z.object({
   name: z.string().max(120).optional(),
@@ -66,15 +68,52 @@ export async function POST(req: NextRequest) {
 }
 
 const PUT_ALLOWLIST = ['name','weekly_report_email','email_unsubscribed','allergies','food_preferences',
-  'is_vegetarian','is_vegan','is_jain','ethnicity','region'] as const
+  'is_vegetarian','is_vegan','is_jain','ethnicity','region','avatar_style','leaderboard_opt_in'] as const
+
+// Columns added by migrations 024/025. Until Samad runs them, these settings
+// are stored inside food_preferences (jsonb, exists since 021) so toggles and
+// avatar choice still persist; GET merges them back transparently.
+const FALLBACK_KEYS = ['weekly_report_email','avatar_style','leaderboard_opt_in'] as const
 
 export async function PUT(req: NextRequest) {
   const auth = await requireAuth()
   if ('response' in auth) return auth.response
   const body = await req.json().catch(() => ({}))
+  if ('avatar_style' in body && !isAvatarStyle(body.avatar_style)) {
+    return NextResponse.json({ success: false, error: 'Unknown avatar style' }, { status: 400 })
+  }
+  if ('leaderboard_opt_in' in body && typeof body.leaderboard_opt_in !== 'boolean') {
+    return NextResponse.json({ success: false, error: 'leaderboard_opt_in must be true or false' }, { status: 400 })
+  }
+  if ('weekly_report_email' in body && typeof body.weekly_report_email !== 'boolean') {
+    return NextResponse.json({ success: false, error: 'weekly_report_email must be true or false' }, { status: 400 })
+  }
   const update: Record<string, unknown> = { updated_at: new Date().toISOString() }
   for (const key of PUT_ALLOWLIST) if (key in body) update[key] = body[key]
-  const { error } = await supabaseAdmin.from('user_profiles').update(update).eq('user_id', auth.userId)
+  if (Object.keys(update).length === 1) {
+    return NextResponse.json({ success: false, error: 'Nothing to update' }, { status: 400 })
+  }
+  // Ensure a profile row exists (signed-in user who skipped setup).
+  await supabaseAdmin.from('user_profiles').upsert(
+    { user_id: auth.userId, email: auth.session.email ?? undefined, name: auth.session.name ?? undefined },
+    { onConflict: 'user_id', ignoreDuplicates: true },
+  )
+  let { error } = await supabaseAdmin.from('user_profiles').update(update).eq('user_id', auth.userId)
+  if (error && /column|schema cache/i.test(error.message)) {
+    const { data: existing } = await supabaseAdmin.from('user_profiles')
+      .select('food_preferences').eq('user_id', auth.userId).maybeSingle()
+    const prefs = { ...((existing?.food_preferences as Record<string, unknown>) || {}) }
+    const legacy: Record<string, unknown> = { updated_at: update.updated_at }
+    for (const [k, v] of Object.entries(update)) {
+      if ((FALLBACK_KEYS as readonly string[]).includes(k)) prefs[k] = v
+      else if (k !== 'updated_at') legacy[k] = v
+    }
+    if (update.food_preferences && typeof update.food_preferences === 'object') {
+      Object.assign(prefs, update.food_preferences as Record<string, unknown>)
+    }
+    legacy.food_preferences = prefs
+    ;({ error } = await supabaseAdmin.from('user_profiles').update(legacy).eq('user_id', auth.userId))
+  }
   if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 })
   return NextResponse.json({ success: true })
 }
@@ -88,7 +127,13 @@ export async function GET() {
       .order('logged_at', { ascending: false }).limit(50),
   ])
   if (profileRes.error) return NextResponse.json({ success: false, error: profileRes.error.message }, { status: 500 })
-  if (!profileRes.data) return NextResponse.json({ success: true, data: null, profile_completed: false })
+  if (!profileRes.data) {
+    return NextResponse.json({ success: true, profile_completed: false, data: {
+      name: auth.session.name ?? null, email: auth.session.email ?? null,
+      avatar_url: auth.session.image ?? null, avatar_style: 'auto', leaderboard_opt_in: false,
+      weekly_report_email: true, profile_completed: false, overallScore: null,
+    } })
+  }
   const barcodes = (scoreRes.data || []).map(l => l.barcode).filter(Boolean) as string[]
   let overallScore: number | null = null
   if (barcodes.length > 0) {
@@ -96,5 +141,15 @@ export async function GET() {
     const scores = (products || []).map(p => p.health_score).filter((s): s is number => s != null)
     if (scores.length > 0) overallScore = Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10
   }
-  return NextResponse.json({ success: true, data: { ...profileRes.data, overallScore } })
+  const d = profileRes.data as Record<string, unknown>
+  return NextResponse.json({ success: true, data: {
+    ...d,
+    name: d.name ?? auth.session.name ?? null,
+    email: d.email ?? auth.session.email ?? null,
+    avatar_url: d.avatar_url ?? auth.session.image ?? null,
+    avatar_style: readPreferenceString(d, 'avatar_style') ?? 'auto',
+    leaderboard_opt_in: readPreferenceFlag(d, 'leaderboard_opt_in') ?? false,
+    weekly_report_email: readPreferenceFlag(d, 'weekly_report_email') ?? true,
+    overallScore,
+  } })
 }
