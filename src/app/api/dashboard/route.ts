@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
+
+export const dynamic = 'force-dynamic'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { transformLogToCard, computeStreak, computeTrend } from '@/lib/frontend-transform'
-import { ANONYMOUS_USER_ID } from '@/lib/config'
+import { requireAuth } from '@/lib/api-auth'
 
 export async function GET(req: NextRequest) {
   try {
-    const userId = ANONYMOUS_USER_ID
+    const auth = await requireAuth()
+    if ('response' in auth) return auth.response
+    const userId = auth.userId
 
     const today = new Date()
     today.setHours(0, 0, 0, 0)

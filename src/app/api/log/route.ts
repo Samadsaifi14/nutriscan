@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
+
+export const dynamic = 'force-dynamic'
 import { z } from 'zod'
-import { ANONYMOUS_USER_ID } from '@/lib/config'
+import { requireAuth } from '@/lib/api-auth'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { checkRateLimit } from '@/lib/rateLimit'
 import { transformLogToCard } from '@/lib/frontend-transform'
@@ -8,7 +10,9 @@ import { transformLogToCard } from '@/lib/frontend-transform'
 // GET handler - retrieve meal history
 export async function GET(req: NextRequest) {
   try {
-    const userId = ANONYMOUS_USER_ID
+    const auth = await requireAuth()
+    if ('response' in auth) return auth.response
+    const userId = auth.userId
 
     const { data: logs, error: logsError } = await supabaseAdmin
       .from('food_logs')
@@ -43,7 +47,17 @@ export async function GET(req: NextRequest) {
       return transformLogToCard(log, product ? { brand: product.brand, image_url: product.image_url, health_score: product.health_score } : undefined)
     })
 
-    return NextResponse.json({ success: true, scans })
+    const { data: history } = await supabaseAdmin
+      .from('scan_history').select('*').eq('user_id', userId)
+      .order('scanned_at', { ascending: false }).limit(50)
+    const historyCards = (history || []).map((h: any) => ({
+      product: { barcode: h.barcode, name: h.product_name || 'Product', brand: h.brand || '', image_url: h.image_url },
+      analysis: { health_score: h.health_score ?? 5, health_rating: h.health_rating || 'moderate' },
+      scanned_at: h.scanned_at,
+    }))
+    const seen = new Set(historyCards.map((c: any) => c.product.barcode))
+    const merged = [...historyCards, ...scans.filter((c: any) => !seen.has(c.product?.barcode))]
+    return NextResponse.json({ success: true, scans: merged })
   } catch (err: any) {
     console.error('Get logs route error:', err.message)
     return NextResponse.json({ success: false, scans: [], error: err.message })
@@ -65,7 +79,9 @@ const LogSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const userId = ANONYMOUS_USER_ID
+    const auth = await requireAuth()
+    if ('response' in auth) return auth.response
+    const userId = auth.userId
 
     console.log('=== MEAL LOG API ===')
     console.log('UserId:', userId)

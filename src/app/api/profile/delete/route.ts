@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
-import { ANONYMOUS_USER_ID } from '@/lib/config'
+import { requireAuth } from '@/lib/api-auth'
 
 export async function DELETE(req: NextRequest) {
-  const userId = ANONYMOUS_USER_ID
+  const auth = await requireAuth()
+    if ('response' in auth) return auth.response
+    const userId = auth.userId
 
   // Collect all user data for deletion
-  const tables = ['user_profiles', 'food_logs']
+  const tables = ['scan_history', 'user_profiles', 'food_logs']
   const errors: string[] = []
 
   for (const table of tables) {
@@ -29,7 +31,9 @@ export async function DELETE(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const userId = ANONYMOUS_USER_ID
+  const auth = await requireAuth()
+    if ('response' in auth) return auth.response
+    const userId = auth.userId
 
   const { email } = await req.json()
 
@@ -49,7 +53,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Collect all user data for deletion
-  const tables = ['user_profiles', 'food_logs']
+  const tables = ['scan_history', 'user_profiles', 'food_logs']
   const errors: string[] = []
 
   for (const table of tables) {

@@ -25,7 +25,7 @@ export default function Home() {
         <Link href="/scan" className="landing-primary">
           <ScanLine size={22} /> Scan a product <ArrowRight size={20} />
         </Link>
-        <Link href="/dashboard" className="landing-secondary">Explore your dashboard</Link>
+        <Link href="/auth/signin" className="landing-secondary">Sign in with Google — save your profile & history</Link>
       </section>
 
       <section className="landing-process" aria-label="How NutriScan works">

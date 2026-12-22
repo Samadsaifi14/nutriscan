@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+
+export const dynamic = 'force-dynamic'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
-import { ANONYMOUS_USER_ID } from '@/lib/config'
+import { requireAuth } from '@/lib/api-auth'
 
 export async function GET(req: NextRequest) {
-  const userId = ANONYMOUS_USER_ID
+  const auth = await requireAuth()
+    if ('response' in auth) return auth.response
+    const userId = auth.userId
 
   // Fetch profile
   const { data: profile } = await supabaseAdmin
@@ -26,6 +30,7 @@ export async function GET(req: NextRequest) {
     data: {
       profile: profile || null,
       food_logs: foodLogs || [],
+      scan_history: (await supabaseAdmin.from('scan_history').select('*').eq('user_id', userId).order('scanned_at', { ascending: false })).data || [],
     },
   }
 

@@ -1,21 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
 import { ANONYMOUS_USER_ID } from '@/lib/config'
+import { authConfigured, authOptions } from '@/lib/auth'
 import { checkRateLimit } from '@/lib/rateLimit'
 
-export type AuthSession = { userId: string }
+export type AuthSession = { userId: string; email?: string | null; name?: string | null }
 
-export async function getAuthSession(): Promise<AuthSession> {
-  return { userId: ANONYMOUS_USER_ID }
+/** Real Google session when auth is configured; legacy anonymous session
+ *  only while OAuth env vars are not yet set (see docs/AUTH_SUPABASE_SETUP.md). */
+export async function getAuthSession(): Promise<AuthSession | null> {
+  if (!authConfigured()) return { userId: ANONYMOUS_USER_ID }
+  const session = await getServerSession(authOptions)
+  const id = (session?.user as { id?: string } | undefined)?.id
+  if (!id) return null
+  return { userId: id, email: session?.user?.email, name: session?.user?.name }
 }
 
-export function getUserId(_session: AuthSession | null): string {
-  return ANONYMOUS_USER_ID
+export function getUserId(session: AuthSession | null): string {
+  return session?.userId ?? ANONYMOUS_USER_ID
 }
 
 export async function requireAuth(): Promise<
   { session: AuthSession; userId: string } | { response: NextResponse }
 > {
-  return { session: { userId: ANONYMOUS_USER_ID }, userId: ANONYMOUS_USER_ID }
+  const session = await getAuthSession()
+  if (!session) {
+    return { response: NextResponse.json(
+      { success: false, error: 'Please sign in with Google to continue.', reason: 'auth_required' },
+      { status: 401 }) }
+  }
+  return { session, userId: session.userId }
 }
 
 export function getRateLimitKey(req: NextRequest, _userId: string | null): string {
@@ -52,7 +66,10 @@ export function verifyInternalSecret(req: NextRequest): boolean {
 }
 
 export async function requireAuthOrInternal(
-  _req: NextRequest
+  req: NextRequest
 ): Promise<{ userId: string } | { response: NextResponse }> {
-  return { userId: ANONYMOUS_USER_ID }
+  if (verifyInternalSecret(req)) return { userId: 'internal' }
+  const auth = await requireAuth()
+  if ('response' in auth) return auth
+  return { userId: auth.userId }
 }

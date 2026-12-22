@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { Analytics } from './Analytics'
+import { SessionProvider } from 'next-auth/react'
+import { OnboardingGate } from './OnboardingGate'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient({
@@ -18,10 +20,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }))
 
   return (
+    <SessionProvider>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
         <Analytics />
-        {children}
+        <OnboardingGate>{children}</OnboardingGate>
         <Toaster
           position="top-center"
           toastOptions={{
@@ -40,5 +43,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
         />
       </ThemeProvider>
     </QueryClientProvider>
+    </SessionProvider>
   )
 }

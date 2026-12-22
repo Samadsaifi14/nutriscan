@@ -6,6 +6,7 @@ import { runUnifiedAnalysis, toUnifiedInput } from '@/lib/analysis-runner'
 import { scoreProduct, detectAdditives } from '@/lib/health-engine'
 import { buildIngredientReport } from '@/lib/ingredient-report'
 import { computeHealthRating } from '@/lib/frontend-transform'
+import { supabaseAdmin } from '@/lib/supabaseAdmin'
 
 // NOTE: This route used to also export a GET handler with its own duplicate
 // copy of the 9-layer lookup pipeline (~450 lines). The frontend (src/app/scan/page.tsx)
@@ -111,8 +112,27 @@ export async function POST(req: NextRequest) {
       foodswitch_traffic_light: analysis.health_rating,
     }
 
+    // Store to the signed-in user's history (best-effort: a history write
+    // must never turn a successful scan into a failure).
+    let historyStored = false
+    try {
+      const { error: histErr } = await supabaseAdmin.from('scan_history').insert({
+        user_id: auth.userId,
+        barcode: String(barcode),
+        product_name: product.name ?? null,
+        brand: product.brand ?? null,
+        image_url: product.image_url ?? null,
+        health_score: enrichedAnalysis.health_score ?? null,
+        health_rating: enrichedAnalysis.health_rating ?? null,
+        source: result.source ?? null,
+      })
+      historyStored = !histErr
+      if (histErr) console.error('Scan history store failed:', histErr.message)
+    } catch (e) { console.error('Scan history store failed:', (e as Error).message) }
+
     return NextResponse.json({
       success: true,
+      history_stored: historyStored,
       product,
       analysis: enrichedAnalysis,
       alternatives: mergedAlts,

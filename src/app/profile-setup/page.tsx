@@ -3,11 +3,14 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
-import { Check, ChevronRight, Leaf, Heart, SlidersHorizontal } from 'lucide-react'
+import { Check, ChevronRight, Leaf, Heart, SlidersHorizontal, Ruler } from 'lucide-react'
+import { computeHealthMetrics } from '@/lib/health-metrics'
+import toast from 'react-hot-toast'
 
 type Diet = 'vegetarian' | 'vegan' | 'jain' | 'non_veg'
 
 const STEPS = [
+  { key: 'basics', icon: <Ruler size={18} />, title: 'About you' },
   { key: 'diet', icon: <Leaf size={18} />, title: 'Diet' },
   { key: 'health', icon: <Heart size={18} />, title: 'Health' },
   { key: 'more', icon: <SlidersHorizontal size={18} />, title: 'More' },
@@ -47,6 +50,8 @@ export default function ProfileSetup() {
   const router = useRouter()
   const [step, setStep] = useState(0)
   const [form, setForm] = useState<Record<string, unknown>>({
+    age: '', gender: 'female', weight_kg: '', height_cm: '',
+    activity_level: 'moderate', weight_goal: 'maintain', age_consent: false,
     is_diabetic: false,
     has_bp: false,
     is_vegetarian: true,
@@ -89,15 +94,29 @@ export default function ProfileSetup() {
     setForm({ ...form, [field]: !form[field] })
   }
 
+  const basicsValid = Number(form.age) >= 5 && Number(form.weight_kg) > 0 && Number(form.height_cm) > 0 && form.age_consent === true
+  const preview = basicsValid ? computeHealthMetrics({
+    age: Number(form.age), gender: form.gender as 'male'|'female'|'other',
+    weight_kg: Number(form.weight_kg), height_cm: Number(form.height_cm),
+    activity_level: form.activity_level as never, weight_goal: form.weight_goal as never,
+  }) : null
+
   async function saveProfile() {
     try {
-      await fetch('/api/profile', {
-        method: 'PUT',
+      const res = await fetch('/api/profile', {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          age: Number(form.age), weight_kg: Number(form.weight_kg), height_cm: Number(form.height_cm),
+          food_preferences: { cuisine_preferences: form.cuisine_preferences, spice_level: form.spice_level },
+        }),
       })
+      const data = await res.json()
+      if (!res.ok || !data.success) { toast.error(data.error || 'Could not save your profile'); return }
+      toast.success(`Saved — BMI ${data.bmi}, BMR ${data.bmr} kcal/day`)
       router.push('/dashboard')
-    } catch { /* silent */ }
+    } catch { toast.error('Could not save your profile. Please try again.') }
   }
 
   return (
@@ -124,6 +143,47 @@ export default function ProfileSetup() {
           <span className='text-h3' style={{ fontWeight: 700 }}>{current.title}</span>
         </div>
 
+        {current.key === 'basics' && (
+          <div className='stack--md'>
+            <p className='text-xs text-sand'>Stored in your account (Supabase) so scores and your weekly report can be personal. Estimates only — not medical advice.</p>
+            <div className='grid grid-cols-2 gap-3'>
+              <label className='input-group'><span className='text-xs text-sand'>Age</span>
+                <input className='input' type='number' inputMode='numeric' value={String(form.age ?? '')}
+                  onChange={e => setForm({ ...form, age: e.target.value })} placeholder='e.g. 24' /></label>
+              <label className='input-group'><span className='text-xs text-sand'>Sex (for BMR formula)</span>
+                <select className='input' value={String(form.gender)} onChange={e => setForm({ ...form, gender: e.target.value })}>
+                  <option value='female'>Female</option><option value='male'>Male</option><option value='other'>Other / prefer not to say</option>
+                </select></label>
+              <label className='input-group'><span className='text-xs text-sand'>Weight (kg)</span>
+                <input className='input' type='number' inputMode='decimal' value={String(form.weight_kg ?? '')}
+                  onChange={e => setForm({ ...form, weight_kg: e.target.value })} placeholder='e.g. 62' /></label>
+              <label className='input-group'><span className='text-xs text-sand'>Height (cm)</span>
+                <input className='input' type='number' inputMode='numeric' value={String(form.height_cm ?? '')}
+                  onChange={e => setForm({ ...form, height_cm: e.target.value })} placeholder='e.g. 165' /></label>
+              <label className='input-group'><span className='text-xs text-sand'>Activity</span>
+                <select className='input' value={String(form.activity_level)} onChange={e => setForm({ ...form, activity_level: e.target.value })}>
+                  <option value='sedentary'>Mostly sitting</option><option value='light'>Light (1–3 days/week)</option>
+                  <option value='moderate'>Moderate (3–5 days/week)</option><option value='active'>Active (6–7 days/week)</option>
+                  <option value='very_active'>Very active / physical job</option>
+                </select></label>
+              <label className='input-group'><span className='text-xs text-sand'>Goal</span>
+                <select className='input' value={String(form.weight_goal)} onChange={e => setForm({ ...form, weight_goal: e.target.value })}>
+                  <option value='lose'>Lose weight gently</option><option value='maintain'>Maintain</option><option value='gain'>Gain weight</option>
+                </select></label>
+            </div>
+            {preview && (
+              <div className='card' role='status' style={{ background: 'var(--moss-bg)' }}>
+                <p className='text-sm'><strong>BMI {preview.bmi}</strong> ({preview.bmi_category}) · <strong>BMR {preview.bmr} kcal/day</strong> · daily need ≈ {preview.tdee} kcal · goal {preview.daily_calorie_goal} kcal</p>
+                <p className='text-[11px] text-sand'>{preview.formula}</p>
+              </div>
+            )}
+            <label className='row--md text-sm' style={{ cursor: 'pointer', alignItems: 'flex-start' }}>
+              <input type='checkbox' checked={form.age_consent === true}
+                onChange={e => setForm({ ...form, age_consent: e.target.checked, parental_consent: e.target.checked })} style={{ marginTop: 3 }} />
+              <span>I confirm I am 18 or older, or I have parent/lawful-guardian consent to store these details.</span>
+            </label>
+          </div>
+        )}
         {current.key === 'diet' && (
           <div className='stack--sm'>
             <p className='text-xs text-sand mb-1'>What best describes your diet?</p>
@@ -221,7 +281,7 @@ export default function ProfileSetup() {
         {step > 0 && (
           <button className='btn btn--outline flex-1' onClick={prev}>Back</button>
         )}
-        <button className='btn btn--primary flex-1' onClick={next}>
+        <button className='btn btn--primary flex-1' onClick={next} disabled={current.key === 'basics' && !basicsValid} style={{ opacity: current.key === 'basics' && !basicsValid ? 0.55 : 1 }}>
           {step < STEPS.length - 1 ? 'Continue' : 'Finish'} <ChevronRight size={16} />
         </button>
       </div>
