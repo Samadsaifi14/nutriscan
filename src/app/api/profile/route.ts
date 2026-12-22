@@ -55,7 +55,12 @@ export async function POST(req: NextRequest) {
     profile_completed: true,
     updated_at: new Date().toISOString(),
   }
-  const { error } = await supabaseAdmin.from('user_profiles').upsert(row, { onConflict: 'user_id' })
+  let { error } = await supabaseAdmin.from('user_profiles').upsert(row, { onConflict: 'user_id' })
+  if (error && /bmr|tdee|column/i.test(error.message)) {
+    // Migration 024 not applied yet: save everything else, metrics still returned.
+    const { bmr: _b, tdee: _t, ...legacyRow } = row
+    ;({ error } = await supabaseAdmin.from('user_profiles').upsert(legacyRow, { onConflict: 'user_id' }))
+  }
   if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 })
   return NextResponse.json({ success: true, ...metrics, weight_goal: d.weight_goal })
 }

@@ -40,13 +40,22 @@ export async function GET(req: NextRequest) {
 
   // Get ALL users who want weekly reports and have NOT unsubscribed
   // Also handle users who have null values (newly created profiles)
-  const { data: users, error: usersError } = await supabaseAdmin
+  let { data: users, error: usersError } = await supabaseAdmin
     .from('user_profiles')
     .select('user_id, email, name, weekly_report_email, email_unsubscribed, bmi, bmr, daily_calorie_goal')
     .neq('email', null)
     .or('weekly_report_email.is.null,weekly_report_email.eq.true')
     .not('email_unsubscribed', 'eq', true)
 
+  if (usersError && /bmr|column/i.test(usersError.message)) {
+    // Migration 024 not applied yet
+    ;({ data: users, error: usersError } = await supabaseAdmin
+      .from('user_profiles')
+      .select('user_id, email, name, weekly_report_email, email_unsubscribed, bmi, daily_calorie_goal')
+      .neq('email', null)
+      .or('weekly_report_email.is.null,weekly_report_email.eq.true')
+      .not('email_unsubscribed', 'eq', true) as never)
+  }
   if (usersError) {
     console.log('Error fetching users:', usersError.message)
     return NextResponse.json({ error: usersError.message }, { status: 500 })
