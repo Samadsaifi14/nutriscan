@@ -6,6 +6,8 @@ import { PageShell } from "@/components/PageShell";
 import { HealthScoreRing } from "@/components/HealthScoreRing";
 import { ShoppingLinks } from "@/components/ShoppingLinks";
 import OverviewTab from "@/components/results/OverviewTab";
+import { AllergenNoticesPanel, FrontOfPackPanel, HouseholdServingPanel, StructuredIngredientsPanel } from "@/components/results/FutureScopePanels";
+import { HOUSEHOLD_PRESETS } from "@/lib/household-servings";
 import { cn } from "@/lib/utils";
 import type { ScanResultPayload } from "@/types/scanResult";
 import { writeScanResult } from "@/types/scanResult";
@@ -56,6 +58,19 @@ export default function ResultsPage() {
   const [ingredientResearch, setIngredientResearch] = useState<Array<{ ingredient: string; matchedName: string; description: string; sourceName: string; sourceUrl: string }>>([]);
   const [researchingIngredients, setResearchingIngredients] = useState(false);
   const researchRequestedRef = useRef(false);
+  const [profileAllergies, setProfileAllergies] = useState<string[]>([]);
+
+  // Best-effort: profile allergies drive cross-reactivity notices even when
+  // the allergen is not declared in this product. Failure is silent.
+  useEffect(() => {
+    fetch("/api/profile")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const allergies = d?.data?.allergies;
+        if (Array.isArray(allergies)) setProfileAllergies(allergies.filter((a: unknown) => typeof a === "string"));
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const barcode = new URLSearchParams(window.location.search).get("barcode");
@@ -346,6 +361,7 @@ export default function ResultsPage() {
         {tab === "Overview" && <OverviewTab analysis={analysis} />}
 
         {tab === "Nutrition" && nutrition && (
+          <div className="stack--md">
           <div className="card stack--sm">
             {[
               { label: "Calories", value: nutrition.calories, unit: "kcal" },
@@ -363,6 +379,9 @@ export default function ResultsPage() {
               </div>
             ))}
           </div>
+          <HouseholdServingPanel nutrition={nutrition} />
+          <FrontOfPackPanel nutrition={nutrition} healthScore={analysis.health_score} />
+          </div>
         )}
         {tab === "Nutrition" && !nutrition && (
           <div className="empty-state">
@@ -372,6 +391,7 @@ export default function ResultsPage() {
 
         {tab === "Ingredients" && (
           <div className="stack--md">
+            <AllergenNoticesPanel productAllergens={product.allergens} ingredientsText={product.ingredients_text} profileAllergies={profileAllergies} />
             {primaryConcern ? (
               <>
                 <section className="result-panel" aria-labelledby="primary-concern-title">
@@ -510,6 +530,7 @@ export default function ResultsPage() {
                 </p>
               </div>
             )}
+            <StructuredIngredientsPanel ingredientsText={product.ingredients_text} />
             <button className="safer-cta" onClick={() => setTab("Alternatives")}>
               <Leaf size={20} />
               {data.alternatives?.length ? `Compare ${data.alternatives.length} safer choice${data.alternatives.length === 1 ? "" : "s"}` : "See how to compare safer choices"}
@@ -634,6 +655,20 @@ export default function ResultsPage() {
                   style={{ textTransform: "capitalize" }}
                 >
                   {m}
+                </button>
+              ))}
+            </div>
+
+            <p className="text-xs text-sand mt-4 mb-2">Household measure</p>
+            <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+              {HOUSEHOLD_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  onClick={() => setQuantityG(preset.grams)}
+                  aria-pressed={quantityG === preset.grams}
+                  className={cn("chip", quantityG === preset.grams && "chip--active")}
+                >
+                  {preset.label} · {preset.grams} g
                 </button>
               ))}
             </div>

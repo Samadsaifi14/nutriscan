@@ -344,6 +344,11 @@ export default function ScanPage() {
             )}
           </div>
           <p className="text-muted text-xs mt-5 text-center">Best results with Indian EAN-13 food barcodes beginning with 890.</p>
+          <p className="text-muted text-xs mt-2 text-center">
+            Product not found?{" "}
+            <a href="/contribute" style={{ color: "var(--clay)", fontWeight: 600 }}>Contribute it</a>
+            {" "}— moderated submissions grow our verified Indian coverage.
+          </p>
         </div>
       </div>
 

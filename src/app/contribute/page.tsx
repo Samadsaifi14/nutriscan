@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PageShell } from '@/components/PageShell'
 import { Upload } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -10,6 +10,13 @@ export default function Contribute() {
   const [brand, setBrand] = useState('')
   const [barcode, setBarcode] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  // Deep-linked from scan-not-found (/contribute?barcode=890...): prefill so
+  // the user only adds the name/brand they can read off the pack.
+  useEffect(() => {
+    const fromQuery = new URLSearchParams(window.location.search).get('barcode')
+    if (fromQuery && /^\d{8,13}$/.test(fromQuery)) setBarcode(fromQuery)
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -29,7 +36,7 @@ export default function Contribute() {
         body: JSON.stringify({ name, brand, barcode }),
       })
       if (res.ok) {
-        toast.success('Product submitted!')
+        toast.success('Submitted for review — it appears after moderation')
         setName('')
         setBrand('')
         setBarcode('')
@@ -47,7 +54,8 @@ export default function Contribute() {
     <PageShell title="Contribute" showBack>
       <div className="empty-state__icon" style={{ margin: '0 auto 16px' }}><Upload size={24} /></div>
       <p className="text-sm" style={{ textAlign: 'center', color: 'var(--sand)', marginBottom: 24 }}>
-        Help us grow our database by submitting a product we don&apos;t have yet.
+        Help us grow verified Indian coverage: submit a product we don&apos;t have yet. Every submission is
+        moderated (pending review) before it joins the database — nothing goes live unreviewed.
       </p>
       <form onSubmit={handleSubmit} className="stack--md">
         <div className="input-group">

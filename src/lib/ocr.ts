@@ -1,7 +1,11 @@
 // BioYou Local OCR - Replace Gemini Vision with Tesseract.js
-// Provides offline-capable barcode detection and text extraction
+// Provides offline-capable barcode detection and text extraction.
+// Multilingual: Tesseract runs English + Hindi (eng+hin) so Devanagari
+// wrappers are recognised, and hindi-ocr.ts maps common Hindi label words
+// to the English terms the parser below understands. Tesseract is loaded
+// with a dynamic import so it never enters the main client bundle.
 
-import Tesseract, { createWorker } from 'tesseract.js'
+import { OCR_LANGUAGES, translateHindiLabelText } from './hindi-ocr'
 
 export interface OCRResult {
   barcode: string | null
@@ -83,19 +87,28 @@ export async function extractTextFromImage(
   onProgress?: (progress: number) => void
 ): Promise<OCRResult> {
   const warnings: string[] = []
-  let worker: Tesseract.Worker | null = null
+  let worker: any = null
   
   try {
     const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '')
     const imageBuffer = Buffer.from(base64Data, 'base64')
     
-    worker = await Tesseract.createWorker('eng', 1, {
-      logger: (m) => {
-        if (m.status === 'recognizing text') {
-          console.log(`OCR progress: ${Math.round(m.progress * 100)}%`)
-        }
-      },
-    })
+    const Tesseract = (await import('tesseract.js')).default
+    const logger = (m: { status: string; progress: number }) => {
+      if (m.status === 'recognizing text') {
+        onProgress?.(m.progress)
+        console.log(`OCR progress: ${Math.round(m.progress * 100)}%`)
+      }
+    }
+    try {
+      // English + Hindi: Indian wrappers commonly mix both scripts.
+      worker = await Tesseract.createWorker(OCR_LANGUAGES, 1, { logger })
+    } catch {
+      // Hindi language data unavailable (e.g. offline first run): fall back to
+      // English-only rather than failing the whole label scan.
+      warnings.push('Hindi OCR language data unavailable; English-only OCR used')
+      worker = await Tesseract.createWorker('eng', 1, { logger })
+    }
     
     console.log('Starting OCR...')
     const result = await worker.recognize(imageBuffer, {
@@ -152,7 +165,7 @@ const NUTRITION_KEYWORDS = {
 
 const ADDITIVE_PATTERNS = [
   /e\d{3}/gi,
-  /ins\s*\d+/gi,
+  /ins\s*\d{3,4}(?:\s*\([ivx]+\))?/gi,
   /(sodium|potassium|calcium|ammonium)\s+(benzoate|sorbate|nitrite|nitrate|propionate)/gi,
   /(bha|bht|tbhq|tbho)/gi,
   /(msg|monosodium\s*glutamate)/gi,
@@ -174,7 +187,10 @@ const ALLERGEN_PATTERNS = [
   /sulphite|sulfite/gi,
 ]
 
-export function parseNutritionLabel(text: string): ParsedNutrition {
+export function parseNutritionLabel(rawText: string): ParsedNutrition {
+  // Map Hindi (Devanagari) label vocabulary to English first; English text
+  // passes through unchanged.
+  const text = translateHindiLabelText(rawText)
   const result: ParsedNutrition = {
     additives: [],
     allergens: [],

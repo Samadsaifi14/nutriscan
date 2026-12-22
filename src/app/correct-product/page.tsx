@@ -53,6 +53,13 @@ function CorrectForm() {
       <button type="submit" className="btn btn--primary btn--full" disabled={submitting}>
         {submitting ? 'Submitting...' : 'Submit Correction'}
       </button>
+      <p className="text-xs text-sand" style={{ textAlign: 'center' }}>
+        Not in our database at all?{' '}
+        <a href={barcode ? `/contribute?barcode=${encodeURIComponent(barcode)}` : '/contribute'} style={{ color: 'var(--clay)', fontWeight: 600 }}>
+          Contribute this product
+        </a>{' '}
+        — submissions are moderated before they go live.
+      </p>
     </form>
   )
 }
