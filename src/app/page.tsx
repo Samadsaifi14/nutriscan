@@ -27,6 +27,16 @@ export default function Home() {
           <ScanLine size={22} /> Scan a product <ArrowRight size={20} />
         </Link>
         <Link href="/auth/signin" className="landing-secondary">Sign in with Google — save your profile & history</Link>
+        <div className="landing-example" aria-label="Example result">
+          <div className="landing-example__score">3.2</div>
+          <div>
+            <p style={{fontWeight:750}}>Example: Nutella, scored 3.2 / 10</p>
+            <p className="text-sand" style={{fontSize:13,marginTop:3}}>56.3 g sugar per 100 g — every point of the score explained, nothing hidden.</p>
+          </div>
+        </div>
+        <div className="landing-trust" aria-label="Sources and approach">
+          <span>FSSAI-aware</span><span>NOVA processing groups</span><span>Open Food Facts data</span><span>Explainable score</span><span>JMI minor project</span>
+        </div>
       </section>
 
       <section className="landing-process" aria-label="How NutriScan works">

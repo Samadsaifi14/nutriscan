@@ -609,7 +609,7 @@ export default function ResultsPage() {
       </div>
 
       {logOpen && (
-        <div className="fixed inset-0 z-20 flex items-end bg-black/60" onClick={() => setLogOpen(false)}>
+        <div className="fixed inset-0 z-20 flex items-end bg-[rgba(34,57,46,0.45)]" onClick={() => setLogOpen(false)}>
           <div className="glass w-full rounded-t-2xl p-page pb-8" onClick={(e) => e.stopPropagation()}>
             <p className="text-h3 text-cream mb-4">Log this meal</p>
 

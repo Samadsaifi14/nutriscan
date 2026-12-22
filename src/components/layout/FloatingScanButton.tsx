@@ -1,7 +1,9 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { Camera } from "lucide-react";
+import { Camera, Search, Image as ImageIcon, X } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 import { motion } from "framer-motion";
 
 const HIDDEN = ["/scan", "/auth", "/signin"];
@@ -9,12 +11,21 @@ const HIDDEN = ["/scan", "/auth", "/signin"];
 export function FloatingScanButton() {
   const pathname = usePathname();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
 
   if (HIDDEN.some((p) => pathname.startsWith(p))) return null;
 
   return (
+    <>
+    {open && (
+      <div className="fab-menu" style={{ bottom: "calc(var(--nav-h) + 22px + var(--safe-bottom))" }}>
+        <Link href="/scan" onClick={() => setOpen(false)}><Camera size={16} /> Scan</Link>
+        <Link href="/search" onClick={() => setOpen(false)}><Search size={16} /> Search</Link>
+        <Link href="/scan" onClick={() => setOpen(false)}><ImageIcon size={16} /> Photo</Link>
+      </div>
+    )}
     <motion.button
-      onClick={() => router.push("/scan")}
+      onClick={() => setOpen((v) => !v)}
       aria-label="Scan a product"
       className="fixed z-fab left-1/2 flex items-center justify-center rounded-full"
       style={{
@@ -24,12 +35,13 @@ export function FloatingScanButton() {
         marginLeft: "calc(var(--fab-size) / -2)",
         background: "var(--clay)",
         border: "6px solid var(--bg)",
-        boxShadow: "0 12px 30px rgba(0,0,0,0.45)",
+        boxShadow: "0 12px 30px rgba(201,111,74,0.35)",
       }}
       whileTap={{ scale: 0.88 }}
       whileHover={{ scale: 1.04 }}
     >
-      <Camera size={24} color="#1a1108" strokeWidth={2.3} />
+      {open ? <X size={24} color="#ffffff" strokeWidth={2.3} /> : <Camera size={24} color="#ffffff" strokeWidth={2.3} />}
     </motion.button>
+    </>
   );
 }

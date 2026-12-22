@@ -44,8 +44,15 @@ export default function ScanHistory() {
       ) : (
         <div className="stack--sm">
           {scans.map((scan: Record<string, unknown>, i: number) => (
+            <div key={(scan.product as { barcode?: string })?.barcode ?? i}>
+            {typeof (scan.scanned_at ?? scan.created_at) === 'string' && (
+              <p className="text-xs text-muted" style={{ margin: '10px 2px 6px' }}>
+                {new Date(String(scan.scanned_at ?? scan.created_at)).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
+                {' · '}
+                {new Date(String(scan.scanned_at ?? scan.created_at)).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
+              </p>
+            )}
             <ProductCard
-              key={(scan.product as { barcode?: string })?.barcode ?? i}
               product={scan.product as { name: string; brand: string; image_url?: string }}
               analysis={scan.analysis as { health_score: number; health_rating: 'healthy' | 'moderate' | 'unhealthy' }}
               onClick={() => {
@@ -53,6 +60,7 @@ export default function ScanHistory() {
                 if (barcode) router.push(`/results?barcode=${barcode}`);
               }}
             />
+            </div>
           ))}
         </div>
       )}
