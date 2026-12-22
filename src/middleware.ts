@@ -6,7 +6,7 @@ import { getToken } from 'next-auth/jwt'
 // configured. Before that (setup pending) pages stay reachable in the legacy
 // anonymous mode so the live site never locks everyone out by accident.
 const PROTECTED = ['/dashboard','/profile','/profile-setup','/scan-history','/favorites',
-  '/insights','/settings','/scan','/search','/results','/contribute','/correct-product','/leaderboard']
+  '/insights','/settings','/weekly-report','/scan','/search','/results','/contribute','/correct-product','/leaderboard']
 
 export async function middleware(req: NextRequest) {
   const configured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.NEXTAUTH_SECRET)
