@@ -24,6 +24,13 @@ export const metadata: Metadata = {
   title: "NutriScan — Scan. Understand. Choose better.",
   description: "Scan any packaged food and get an instant, India-specific health verdict.",
   manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/logo.png", sizes: "1024x1024", type: "image/png" },
+    ],
+    apple: "/logo.png",
+  },
 };
 
 export const viewport: Viewport = {

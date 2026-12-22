@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import Logo from "@/components/Logo";
 
 interface TopBarProps {
   title?: string;
@@ -43,7 +44,7 @@ export function TopBar({
               <ArrowLeft size={20} />
             </button>
           ) : (
-            left
+            left ?? <Logo size={40} />
           )}
         </div>
 

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
 import { ArrowRight, Database, FlaskConical, ScanLine, Shield } from 'lucide-react'
+import Logo from '@/components/Logo'
 
 const FEATURES = [
   { icon: ScanLine, number: '01', title: 'Scan the pack', desc: 'Use the barcode or photograph the product label.' },
@@ -14,7 +15,7 @@ export default function Home() {
   return (
     <PageShell variant="no-header">
       <header className="landing-wordmark">
-        <span>NutriScan</span>
+        <span style={{display:'inline-flex',alignItems:'center',gap:10}}><Logo size={44} priority />NutriScan</span>
         <span className="landing-wordmark__meta"><Database size={14} /> Evidence-led food choices</span>
       </header>
 

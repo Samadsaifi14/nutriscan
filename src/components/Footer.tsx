@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Logo from '@/components/Logo'
 
 const LEGAL_LINKS = [
   { label: 'Privacy', href: '/legal/privacy' },
@@ -10,6 +11,7 @@ const LEGAL_LINKS = [
 export function Footer() {
   return (
     <footer style={{ padding: '32px 16px 16px', textAlign: 'center' }}>
+      <div style={{display:'flex',justifyContent:'center',marginBottom:12}}><Logo size={56} /></div>
       <div className="row--sm" style={{ justifyContent: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
         {LEGAL_LINKS.map((l) => (
           <Link

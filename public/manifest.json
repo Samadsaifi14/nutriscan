@@ -4,22 +4,26 @@
   "description": "Scan packaged food for a clear health rating, ingredient evidence, and safer alternatives.",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#f7f5ee",
+  "theme_color": "#f7f5ee",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
+      "src": "/logo.png",
+      "sizes": "1024x1024",
       "type": "image/png",
-      "purpose": "maskable any"
+      "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable any"
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
-  "categories": ["health", "food", "fitness"]
+  "categories": [
+    "health",
+    "food",
+    "fitness"
+  ]
 }

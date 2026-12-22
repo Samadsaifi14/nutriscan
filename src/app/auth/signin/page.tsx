@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { signIn, useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
+import Logo from '@/components/Logo'
 
 function SignInInner() {
   const params = useSearchParams()
@@ -21,6 +22,7 @@ function SignInInner() {
   return (
     <PageShell variant="bare">
       <div className="card" style={{ maxWidth: 440, margin: '48px auto', padding: 32 }}>
+        <div style={{display:'flex',justifyContent:'center',marginBottom:16}}><Logo size={84} priority /></div>
         <h1 className="text-h2" style={{ marginBottom: 8 }}>Welcome to NutriScan</h1>
         <p className="text-sm text-sand" style={{ marginBottom: 24 }}>
           Sign in with your Gmail/Google account. Then tell us a little about yourself —

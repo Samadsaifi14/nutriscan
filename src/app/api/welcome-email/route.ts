@@ -102,7 +102,7 @@ function buildWelcomeHTML(
 
   <!-- Logo Header -->
   <div style="text-align:center;margin-bottom:32px;">
-    <img src="${baseUrl}/icon-512.png" alt="NutriScan" width="88" height="88" style="border-radius:50%;margin-bottom:16px;" />
+    <img src="${baseUrl}/logo.png" alt="NutriScan" width="88" height="88" style="border-radius:50%;margin-bottom:16px;" />
     <h1 style="font-size:32px;font-weight:900;margin:0 0 4px;color:#2C1F0F;">NutriScan</h1>
     <p style="font-size:14px;color:#6b7280;margin:0;">Scan. Know. Choose Better.</p>
   </div>

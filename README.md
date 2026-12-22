@@ -11,7 +11,7 @@ AI-powered food health advisor for India. Scan barcodes or nutrition labels, get
 - Crowdsourcing: contribute, validate, leaderboard
 - Google (Gmail) sign-in guardrail: personal pages/APIs require sign-in once OAuth env is set (see `docs/AUTH_SUPABASE_SETUP.md`); profile setup stores age/sex/height/weight/activity/goal, BMI, BMR (Mifflin-St Jeor), TDEE, diet, conditions, allergies and preferences in Supabase `user_profiles` (own-row RLS, migration 024)
 - Scan/search history stored per user in `scan_history`; meal history in `food_logs`; export/delete included
-- Light, calm sage/cream UI theme
+- Light, calm sage/cream UI theme with the original BIO-YOU logo (`public/logo.png`) in the landing header, top bar, sign-in and footer; favicon/PWA icons served from the same artwork (`/icon.svg`, `/logo.png`); Lucide icon set throughout
 - Weekly report: identical in-app preview at `/weekly-report` and Monday email via Resend cron (honest `email_not_configured` state until `RESEND_API_KEY` is set)
 - PWA with offline support
 
