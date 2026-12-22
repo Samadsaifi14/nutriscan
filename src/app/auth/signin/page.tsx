@@ -8,7 +8,9 @@ import Logo from '@/components/Logo'
 
 function SignInInner() {
   const params = useSearchParams()
-  const callbackUrl = params.get('callbackUrl') || '/dashboard'
+  const rawCallback = params.get('callbackUrl') || '/dashboard'
+  // Internal paths only — never bounce a signed-in user off-site.
+  const callbackUrl = rawCallback.startsWith('/') && !rawCallback.startsWith('//') ? rawCallback : '/dashboard'
   const { status } = useSession()
   const [consent, setConsent] = useState(false)
   const [googleReady, setGoogleReady] = useState<boolean | null>(null)
@@ -33,7 +35,7 @@ function SignInInner() {
           <div className="text-sm" role="status">
             <p style={{ marginBottom: 12 }}>Google sign-in is being set up by the maintainer.
             You can keep exploring in the meantime.</p>
-            <Link href="/dashboard" className="btn btn--primary btn--full">Continue exploring</Link>
+            <Link href={callbackUrl} className="btn btn--primary btn--full">Continue exploring</Link>
           </div>
         ) : (
           <>
@@ -48,6 +50,7 @@ function SignInInner() {
               onClick={() => signIn('google', { callbackUrl })}>
               Continue with Google
             </button>
+            {!consent && <p className="text-xs text-sand" style={{ marginTop: 10 }}>Tick the confirmation above to enable Google sign-in.</p>}
             <p className="text-xs text-sand" style={{ marginTop: 16 }}>
               Health details you add are estimates for guidance, not medical advice.
               You can export or delete your data anytime from Settings.

@@ -10,7 +10,7 @@ import { Heart } from 'lucide-react'
 export default function Favorites() {
   const router = useRouter()
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['favorites'],
     queryFn: async () => {
       const res = await fetch('/api/favorites')
@@ -29,6 +29,7 @@ export default function Favorites() {
         <div className="empty-state" style={{ minHeight: '60dvh', justifyContent: 'center' }}>
           <p className="text-sm" style={{ fontWeight: 600, color: 'var(--rust)' }}>Failed to load favorites</p>
           <p className="text-xs text-sand">Please try again later</p>
+          <button className="btn btn--primary btn--sm" style={{ marginTop: 12 }} onClick={() => refetch()}>Try again</button>
         </div>
       ) : items.length === 0 ? (
         <div className="empty-state" style={{ minHeight: '60dvh', justifyContent: 'center' }}>
@@ -48,7 +49,8 @@ export default function Favorites() {
               analysis={item.analysis as { health_score: number; health_rating: 'healthy' | 'moderate' | 'unhealthy' }}
               onClick={() => {
                 const barcode = (item.product as { barcode?: string })?.barcode;
-                if (barcode) router.push(`/results?barcode=${barcode}`);
+                if (barcode) router.push(`/results?barcode=${encodeURIComponent(barcode)}`);
+                else router.push('/search');
               }}
             />
           ))}

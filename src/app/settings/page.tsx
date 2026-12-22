@@ -50,10 +50,11 @@ export default function Settings() {
     { title: 'Account', items: [
       { icon: <Trash size={16} />, label: 'Delete Account', dangerous: true, onClick: handleDelete },
     ]},
-    { title: 'Competitor features', items: [
-      { icon: <Download size={16} />, label: 'Yuka integration', onClick: () => console.log('Yuka settings') },
-      { icon: <Download size={16} />, label: 'Open Food Facts', onClick: () => console.log('OFF settings') },
-      { icon: <Download size={16} />, label: 'FoodSwitch', onClick: () => console.log('FoodSwitch settings') },
+    { title: 'Your food data', items: [
+      { icon: <ChevronRight size={16} />, label: 'Scan history', onClick: () => router.push('/scan-history') },
+      { icon: <ChevronRight size={16} />, label: 'Favorites', onClick: () => router.push('/favorites') },
+      { icon: <ChevronRight size={16} />, label: 'Weekly report', onClick: () => router.push('/weekly-report') },
+      { icon: <ChevronRight size={16} />, label: 'Profile & preferences', onClick: () => router.push('/profile-setup') },
     ]},
   ]
 
@@ -65,10 +66,11 @@ export default function Settings() {
             <span className="text-2xs" style={{ color: 'var(--muted)', marginBottom: 8, display: 'block' }}>{section.title}</span>
             <div className="stack--sm">
               {section.items.map((item) => (
-                <div
+                <button
+                  type="button"
                   key={item.label}
                   className="card card--sm row--md"
-                  style={{ justifyContent: 'space-between', cursor: item.onClick ? 'pointer' : 'default', borderColor: item.dangerous ? 'rgba(192,64,40,0.3)' : undefined }}
+                  style={{ justifyContent: 'space-between', width: '100%', textAlign: 'left', cursor: item.onClick ? 'pointer' : 'default', borderColor: item.dangerous ? 'rgba(192,64,40,0.3)' : undefined }}
                   onClick={item.onClick}
                 >
                   <div className="row--sm">
@@ -80,7 +82,7 @@ export default function Settings() {
                     </span>
                   </div>
                   {item.right}
-                </div>
+                </button>
               ))}
             </div>
           </div>

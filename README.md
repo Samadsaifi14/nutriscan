@@ -13,6 +13,7 @@ AI-powered food health advisor for India. Scan barcodes or nutrition labels, get
 - Scan/search history stored per user in `scan_history`; meal history in `food_logs`; export/delete included
 - Unified light, calm sage/cream design system (no dark surfaces): floating pill bottom navigation with centre scan button, high-contrast dark-green primary CTA, natural-gradient hero with honest trust signals (FSSAI/NOVA/Open Food Facts, explainable score), original BIO-YOU logo (`public/logo.png`) in landing header, top bar, sign-in and footer; Lucide icons throughout
 - Cross-browser barcode camera incl. iOS Safari: permission-first flow (`getUserMedia` on user tap, HTTPS), native `BarcodeDetector` where available, ZXing (`@zxing/browser`, dynamically imported) elsewhere; torch toggle only where the browser exposes it (iOS Safari does not), camera flip where multiple cameras exist, manual entry + label-photo fallbacks
+- Every control is functional: landing hero CTA and floating camera button both route to the scanner (through the sign-in guardrail, callback URL including query string preserved), the landing Nutella example card (3.2/10) opens the real Nutella result breakdown (`/results?barcode=3017620422003`, recorded in the signed-in user's scan history), FAB Photo deep-links to `/scan?mode=photo`, and there are no decorative/placeholder buttons
 - Weekly report: identical in-app preview at `/weekly-report` and Monday email via Resend cron (honest `email_not_configured` state until `RESEND_API_KEY` is set)
 - PWA with offline support
 

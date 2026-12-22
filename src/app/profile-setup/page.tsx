@@ -208,12 +208,13 @@ export default function ProfileSetup() {
               { field: 'is_diabetic', label: 'Diabetes' },
               { field: 'has_bp', label: 'High Blood Pressure' },
             ].map((c) => (
-              <label key={c.field} className='row--md' style={{ cursor: 'pointer' }}>
-                <div className={`toggle ${form[c.field] ? 'toggle--on' : ''}`} onClick={() => toggleBool(c.field)}>
+              <div key={c.field} className='row--md'>
+                <button type='button' role='switch' aria-checked={Boolean(form[c.field])} aria-label={c.label}
+                  className={`toggle ${form[c.field] ? 'toggle--on' : ''}`} onClick={() => toggleBool(c.field)}>
                   <div className='toggle__knob' />
-                </div>
+                </button>
                 <span className='text-sm'>{c.label}</span>
-              </label>
+              </div>
             ))}
             <p className='text-[11px] text-sand mt-1'>You can skip this and add more later.</p>
           </div>
@@ -233,7 +234,7 @@ export default function ProfileSetup() {
               <p className='text-xs text-sand mb-2'>Allergies</p>
               <div className='flex flex-wrap gap-2'>
                 {ALLERGY_OPTIONS.map((a) => (
-                  <button key={a} onClick={() => toggleArrayField('allergies', a)}
+                  <button key={a} aria-pressed={(form.allergies as string[])?.includes(a)} onClick={() => toggleArrayField('allergies', a)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                       (form.allergies as string[])?.includes(a) ? 'bg-[var(--clay)] text-white border-[var(--clay)]' : 'border-[var(--card-border)] text-[var(--sand)] hover:border-[var(--clay)]'
                     }`}>{a}</button>
@@ -244,10 +245,11 @@ export default function ProfileSetup() {
               <p className='text-xs text-sand mb-2'>Other conditions</p>
               <div className='stack--sm'>
                 {OTHER_CONDITIONS.map((c) => (
-                  <label key={c.field} className='row--md' style={{ cursor: 'pointer' }}>
-                    <div className={`toggle ${form[c.field] ? 'toggle--on' : ''}`} onClick={() => toggleBool(c.field)}><div className='toggle__knob' /></div>
+                  <div key={c.field} className='row--md'>
+                    <button type='button' role='switch' aria-checked={Boolean(form[c.field])} aria-label={c.label}
+                      className={`toggle ${form[c.field] ? 'toggle--on' : ''}`} onClick={() => toggleBool(c.field)}><div className='toggle__knob' /></button>
                     <span className='text-sm'>{c.label}</span>
-                  </label>
+                  </div>
                 ))}
               </div>
             </div>
@@ -266,7 +268,7 @@ export default function ProfileSetup() {
               <p className='text-xs text-sand mb-2'>Cuisine preferences</p>
               <div className='flex flex-wrap gap-2'>
                 {CUISINE_OPTIONS.map((c) => (
-                  <button key={c} onClick={() => toggleArrayField('cuisine_preferences', c)}
+                  <button key={c} aria-pressed={(form.cuisine_preferences as string[])?.includes(c)} onClick={() => toggleArrayField('cuisine_preferences', c)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                       (form.cuisine_preferences as string[])?.includes(c) ? 'bg-[var(--clay)] text-white border-[var(--clay)]' : 'border-[var(--card-border)] text-[var(--sand)] hover:border-[var(--clay)]'
                     }`}>{c}</button>

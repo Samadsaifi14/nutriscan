@@ -183,6 +183,11 @@ export default function ScanPage() {
 
   useEffect(() => () => stopCamera(), [stopCamera]);
 
+  // FAB "Photo" deep-links here as /scan?mode=photo.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "photo") setMode("photo");
+  }, []);
+
   async function toggleTorch() {
     const track = streamRef.current?.getVideoTracks()[0];
     if (!track || !torchSupported) {

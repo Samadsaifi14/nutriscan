@@ -13,6 +13,10 @@ export function FloatingScanButton() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
+  // Close the speed-dial whenever navigation lands somewhere new.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) { setLastPath(pathname); if (open) setOpen(false); }
+
   if (HIDDEN.some((p) => pathname.startsWith(p))) return null;
 
   return (
@@ -21,12 +25,13 @@ export function FloatingScanButton() {
       <div className="fab-menu" style={{ bottom: "calc(var(--nav-h) + 22px + var(--safe-bottom))" }}>
         <Link href="/scan" onClick={() => setOpen(false)}><Camera size={16} /> Scan</Link>
         <Link href="/search" onClick={() => setOpen(false)}><Search size={16} /> Search</Link>
-        <Link href="/scan" onClick={() => setOpen(false)}><ImageIcon size={16} /> Photo</Link>
+        <Link href="/scan?mode=photo" onClick={() => setOpen(false)}><ImageIcon size={16} /> Photo</Link>
       </div>
     )}
     <motion.button
       onClick={() => setOpen((v) => !v)}
-      aria-label="Scan a product"
+      aria-label={open ? "Close scan options" : "Scan a product"}
+      aria-expanded={open}
       className="fixed z-fab left-1/2 flex items-center justify-center rounded-full"
       style={{
         width: "var(--fab-size)",

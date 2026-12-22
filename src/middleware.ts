@@ -18,7 +18,7 @@ export async function middleware(req: NextRequest) {
   if (token) return NextResponse.next()
   const url = req.nextUrl.clone()
   url.pathname = '/auth/signin'
-  url.searchParams.set('callbackUrl', req.nextUrl.pathname)
+  url.searchParams.set('callbackUrl', req.nextUrl.pathname + req.nextUrl.search)
   return NextResponse.redirect(url)
 }
 

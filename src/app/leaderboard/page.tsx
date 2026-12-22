@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { useRouter } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
 import { SkeletonCard } from '@/components/Skeleton'
 import { Award, Trophy, Medal } from 'lucide-react'
@@ -8,7 +9,8 @@ import { Award, Trophy, Medal } from 'lucide-react'
 const RANK_ICONS = [<Trophy key={0} size={16} color="var(--amber)" />, <Medal key={1} size={16} color="var(--sand)" />, <Medal key={2} size={16} color="var(--muted)" />]
 
 export default function Leaderboard() {
-  const { data, isLoading, error } = useQuery({
+  const router = useRouter()
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['leaderboard'],
     queryFn: async () => {
       const res = await fetch('/api/leaderboard')
@@ -27,6 +29,7 @@ export default function Leaderboard() {
         <div className="empty-state" style={{ minHeight: '60dvh', justifyContent: 'center' }}>
           <p className="text-sm" style={{ fontWeight: 600, color: 'var(--rust)' }}>Failed to load leaderboard</p>
           <p className="text-xs text-sand">Please try again later</p>
+          <button className="btn btn--primary btn--sm" style={{ marginTop: 12 }} onClick={() => refetch()}>Try again</button>
         </div>
       ) : (
         <div className="stack--sm">
@@ -35,6 +38,7 @@ export default function Leaderboard() {
               <div className="empty-state__icon"><Award size={24} /></div>
               <p className="text-sm" style={{ fontWeight: 600 }}>No rankings yet</p>
               <p className="text-xs text-sand">Be the first to scan products</p>
+              <button className="btn btn--primary btn--sm" style={{ marginTop: 12 }} onClick={() => router.push('/scan')}>Scan a product</button>
             </div>
           ) : (
             users.map((u: Record<string, unknown>, i: number) => (

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
 import { HealthScoreRing } from '@/components/HealthScoreRing'
 import { SkeletonDashboard } from '@/components/Skeleton'
-import { Settings, User, Award, Download, Trash, ChevronRight } from 'lucide-react'
+import { Settings, User, Award, Download, Trash, ChevronRight, Clock, Heart, Mail } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 
 export default function Profile() {
@@ -25,6 +25,9 @@ export default function Profile() {
 
   const menuItems = [
     { label: 'Profile Setup', icon: <User size={16} />, href: '/profile-setup' },
+    { label: 'Scan History', icon: <Clock size={16} />, href: '/scan-history' },
+    { label: 'Favorites', icon: <Heart size={16} />, href: '/favorites' },
+    { label: 'Weekly Report', icon: <Mail size={16} />, href: '/weekly-report' },
     { label: 'Leaderboard', icon: <Award size={16} />, href: '/leaderboard' },
     { label: 'Settings', icon: <Settings size={16} />, href: '/settings' },
     { label: 'Export Data', icon: <Download size={16} />, href: '/settings' },
@@ -46,10 +49,11 @@ export default function Profile() {
 
       <div className="stack--sm">
         {menuItems.map((item) => (
-          <div
+          <button
+            type="button"
             key={item.label}
             className="card card--sm row--md"
-            style={{ justifyContent: 'space-between', cursor: 'pointer', borderColor: item.dangerous ? 'rgba(192,64,40,0.3)' : undefined }}
+            style={{ justifyContent: 'space-between', width: '100%', textAlign: 'left', cursor: 'pointer', borderColor: item.dangerous ? 'rgba(192,64,40,0.3)' : undefined }}
             onClick={() => router.push(item.href)}
           >
             <div className="row--sm">
@@ -61,7 +65,7 @@ export default function Profile() {
               </span>
             </div>
             <ChevronRight size={16} style={{ color: 'var(--muted)' }} />
-          </div>
+          </button>
         ))}
       </div>
     </PageShell>

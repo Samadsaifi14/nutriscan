@@ -177,6 +177,7 @@ export default function DashboardPage() {
                         key={barcode ?? `${product?.name ?? "scan"}-${index}`}
                         onClick={() => barcode && router.push(`/results?barcode=${encodeURIComponent(barcode)}`)}
                         disabled={!barcode}
+                        title={barcode ? undefined : "No barcode saved for this scan"}
                         className="card card--sm product-card text-left disabled:cursor-default"
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}

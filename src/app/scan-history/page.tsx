@@ -10,7 +10,7 @@ import { Clock } from 'lucide-react'
 export default function ScanHistory() {
   const router = useRouter()
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['scanHistory'],
     queryFn: async () => {
       const res = await fetch('/api/log')
@@ -31,6 +31,7 @@ export default function ScanHistory() {
         <div className="empty-state" style={{ minHeight: '60dvh', justifyContent: 'center' }}>
           <p className="text-sm" style={{ fontWeight: 600, color: 'var(--rust)' }}>Failed to load scan history</p>
           <p className="text-xs text-sand">Please try again later</p>
+          <button className="btn btn--primary btn--sm" style={{ marginTop: 12 }} onClick={() => refetch()}>Try again</button>
         </div>
       ) : scans.length === 0 ? (
         <div className="empty-state" style={{ minHeight: '60dvh', justifyContent: 'center' }}>
@@ -57,7 +58,9 @@ export default function ScanHistory() {
               analysis={scan.analysis as { health_score: number; health_rating: 'healthy' | 'moderate' | 'unhealthy' }}
               onClick={() => {
                 const barcode = (scan.product as { barcode?: string })?.barcode;
-                if (barcode) router.push(`/results?barcode=${barcode}`);
+                const name = (scan.product as { name?: string })?.name;
+                if (barcode) router.push(`/results?barcode=${encodeURIComponent(barcode)}`);
+                else router.push(name ? `/search` : '/scan');
               }}
             />
             </div>

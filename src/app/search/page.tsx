@@ -83,7 +83,7 @@ export default function SearchPage() {
               analysis={item.analysis as { health_score: number; health_rating: 'healthy' | 'moderate' | 'unhealthy' }}
               onClick={async () => {
                 const barcode = (item.product as Record<string, string>)?.barcode;
-                if (!barcode) return;
+                if (!barcode) { setError('This listing has no barcode to analyse yet. Try scanning the pack instead.'); return; }
                 try {
                   const res = await fetch("/api/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ barcode }) });
                   const data = await res.json();

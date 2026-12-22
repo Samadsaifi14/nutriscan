@@ -58,13 +58,16 @@ export default function ResultsPage() {
   const researchRequestedRef = useRef(false);
 
   useEffect(() => {
+    const barcode = new URLSearchParams(window.location.search).get("barcode");
     const stored = loadFromStorage();
-    if (stored) {
+    // An explicit ?barcode= (history tap, dashboard, landing Nutella example)
+    // must win over whatever result happens to be in storage — otherwise
+    // tapping Nutella after scanning something else shows the wrong product.
+    if (stored && (!barcode || stored.product?.barcode === barcode)) {
       setData(stored);
       setLoading(false);
       return;
     }
-    const barcode = new URLSearchParams(window.location.search).get("barcode");
     if (barcode) {
       setLoading(true);
       fetch("/api/scan", {
@@ -190,6 +193,10 @@ export default function ResultsPage() {
           <Info size={24} className="empty-state__icon" />
           <p className="text-body" style={{ fontWeight: 600 }}>No scan result found</p>
           <p className="text-xs text-sand">Scan a product to see results here</p>
+          <div className="row" style={{ gap: 10, marginTop: 16 }}>
+            <a href="/scan" className="btn btn--primary btn--sm">Scan a product</a>
+            <a href="/search" className="btn btn--secondary btn--sm">Search instead</a>
+          </div>
         </div>
       </PageShell>
     );
@@ -202,6 +209,10 @@ export default function ResultsPage() {
           <Info size={24} className="empty-state__icon" />
           <p className="text-body" style={{ fontWeight: 600 }}>Incomplete scan data</p>
           <p className="text-xs text-sand">Try scanning the product again</p>
+          <div className="row" style={{ gap: 10, marginTop: 16 }}>
+            <a href="/scan" className="btn btn--primary btn--sm">Scan again</a>
+            <a href="/search" className="btn btn--secondary btn--sm">Search instead</a>
+          </div>
         </div>
       </PageShell>
     );
@@ -501,7 +512,7 @@ export default function ResultsPage() {
             )}
             <button className="safer-cta" onClick={() => setTab("Alternatives")}>
               <Leaf size={20} />
-              Compare {data.alternatives?.length || 5} safer choices
+              {data.alternatives?.length ? `Compare ${data.alternatives.length} safer choice${data.alternatives.length === 1 ? "" : "s"}` : "See how to compare safer choices"}
               <ArrowRight size={20} />
             </button>
           </div>

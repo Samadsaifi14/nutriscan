@@ -37,6 +37,23 @@ export function ProductCard({ product, analysis, onClick }: ProductCardProps) {
   const ringColor = { healthy: 'var(--moss)', moderate: 'var(--amber)', unhealthy: 'var(--rust)' }[rating] ?? 'var(--amber)'
   const pillVariant = { healthy: 'healthy' as const, moderate: 'warning' as const, unhealthy: 'harmful' as const }[rating]
 
+  if (!onClick) {
+    return (
+      <div className="product-card" style={{ width: '100%' }}>
+        {product.image_url ? (
+          <Image src={product.image_url} alt={product.name} width={56} height={56} className="product-card__thumb" />
+        ) : (
+          <div className="product-card__thumb" />
+        )}
+        <div className="product-card__body">
+          <p className="product-card__name truncate">{product.name}</p>
+          <p className="product-card__brand truncate">{product.brand}</p>
+          <div className="product-card__tags"><Pill variant={pillVariant}>{analysis.health_score}/10</Pill></div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <motion.button
       ref={ref}
