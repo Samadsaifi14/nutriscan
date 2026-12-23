@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { createUnsubscribeUrl } from '@/lib/unsubscribe-token'
 import { buildWeeklyReportHtml, summariseWeek } from '@/lib/weekly-report'
+import { groupBy } from '@/lib/query-helpers'
 
 export async function GET(req: NextRequest) {
   // Security — only Vercel cron can call this
@@ -71,7 +72,48 @@ export async function GET(req: NextRequest) {
   const results = []
   const weekAgo = new Date()
   weekAgo.setDate(weekAgo.getDate() - 7)
+  const weekAgoIso = weekAgo.toISOString()
 
+  // Batch, don't N+1: two queries for ALL users (chunked .in() lists so the
+  // request URL stays bounded), grouped in memory below. Previously this
+  // loop ran two Supabase queries per user.
+  const userIds = users.map((u) => u.user_id).filter(Boolean) as string[]
+  const chunks: string[][] = []
+  for (let i = 0; i < userIds.length; i += 200) chunks.push(userIds.slice(i, i + 200))
+  // PostgREST caps a response at ~1000 rows, so page through each chunk
+  // instead of silently truncating a busy week. Queries stay proportional
+  // to rows/1000, not to the number of users.
+  const PAGE = 1000
+  async function fetchAllPages<T>(build: (from: number, to: number) => PromiseLike<{ data: T[] | null }>): Promise<T[]> {
+    const rows: T[] = []
+    for (let from = 0; ; from += PAGE) {
+      const { data } = await build(from, from + PAGE - 1)
+      rows.push(...(data || []))
+      if (!data || data.length < PAGE) return rows
+    }
+  }
+  const [allLogs, allScans] = await Promise.all([
+    Promise.all(chunks.map((ids) => fetchAllPages((from, to) => supabaseAdmin
+      .from('food_logs')
+      .select('user_id, calories, protein_g, carbs_g, fat_g, logged_at')
+      .in('user_id', ids)
+      .gte('logged_at', weekAgoIso)
+      .order('logged_at', { ascending: true })
+      .range(from, to)))).then((parts) => parts.flat()),
+    Promise.all(chunks.map((ids) => fetchAllPages((from, to) => supabaseAdmin
+      .from('scan_history')
+      .select('user_id, product_name, health_score')
+      .in('user_id', ids)
+      .gte('scanned_at', weekAgoIso)
+      .order('health_score', { ascending: true })
+      .range(from, to)))).then((parts) => parts.flat()),
+  ])
+  const logsByUser = groupBy(allLogs, (l) => l.user_id)
+  const scansByUser = groupBy(allScans, (x) => x.user_id)
+
+  // Email sending stays sequential on purpose: it respects Resend rate
+  // limits and keeps per-user results in order. Only the database reads
+  // above were the N+1 problem.
   for (const user of users) {
     try {
       // Skip if no email
@@ -80,26 +122,15 @@ export async function GET(req: NextRequest) {
         continue
       }
 
-      // Get this week's food logs
-      const { data: logs } = await supabaseAdmin
-        .from('food_logs')
-        .select('*')
-        .eq('user_id', user.user_id)
-        .gte('logged_at', weekAgo.toISOString())
-
-      if (!logs || logs.length === 0) {
+      const logs = logsByUser.get(user.user_id) || []
+      if (logs.length === 0) {
         console.log('No logs this week for:', user.email)
         continue
       }
 
-      const { data: scans } = await supabaseAdmin
-        .from('scan_history')
-        .select('product_name, health_score')
-        .eq('user_id', user.user_id)
-        .gte('scanned_at', weekAgo.toISOString())
-        .order('health_score', { ascending: true })
-      const worstProducts = (scans || []).filter(x => (x.health_score ?? 10) < 4).slice(0, 3)
-      const bestProducts = [...(scans || [])].reverse().filter(x => (x.health_score ?? 0) >= 7).slice(0, 3)
+      const scans = scansByUser.get(user.user_id) || []
+      const worstProducts = scans.filter(x => (x.health_score ?? 10) < 4).slice(0, 3)
+      const bestProducts = [...scans].reverse().filter(x => (x.health_score ?? 0) >= 7).slice(0, 3)
 
       // Calculate stats
       const totalCalories = Math.round(logs.reduce((s, l) => s + (l.calories || 0), 0))

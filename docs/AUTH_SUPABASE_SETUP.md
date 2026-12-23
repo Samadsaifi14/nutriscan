@@ -25,6 +25,11 @@ and `/auth/signin` says setup is pending (no lock-out).
    `avatar_style`, `leaderboard_opt_in`). Until 025 runs, avatar choice and
    leaderboard opt-in persist inside `food_preferences` jsonb and are merged
    back by the API, so nothing breaks.
+   Then run `supabase/migrations/026_performance_indexes.sql` (composite
+   `user_id` + time indexes, leaderboard range index, trigram product-search
+   indexes). It only adds indexes, is safe to re-run, skips tables/columns
+   that do not exist yet, and the app returns identical results before it
+   runs — queries just stay on the older, narrower indexes.
 2. Env vars (already used by the app): `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public, RLS-constrained),
    `SUPABASE_SERVICE_ROLE_KEY` (server only — never expose client-side).

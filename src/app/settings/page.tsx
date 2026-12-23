@@ -36,17 +36,29 @@ export default function Settings() {
 
   async function save(patch: Record<string, unknown>, label: string) {
     setBusy(label)
+    // Optimistic: toggles flip immediately; the cached profile is rolled
+    // back to its previous value if the save fails.
+    await queryClient.cancelQueries({ queryKey: ['profile'] })
+    const previous = queryClient.getQueryData(['profile'])
+    queryClient.setQueryData(['profile'], (old: any) => old && {
+      ...old, data: { ...(old.data ?? {}), ...patch },
+    })
     try {
       const r = await fetch('/api/profile', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
       })
       const j = await r.json().catch(() => ({}))
-      if (!r.ok) { toast.error(j.error || 'Could not save'); return }
+      if (!r.ok) throw new Error(j.error || 'Could not save')
       toast.success('Saved')
+    } catch (e) {
+      queryClient.setQueryData(['profile'], previous)
+      toast.error(e instanceof Error ? e.message : 'Could not save')
+    } finally {
+      setBusy(null)
       queryClient.invalidateQueries({ queryKey: ['profile'] })
       queryClient.invalidateQueries({ queryKey: ['leaderboard'] })
-    } catch { toast.error('Could not save') } finally { setBusy(null) }
+    }
   }
 
   async function handleExport() {

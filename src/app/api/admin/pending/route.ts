@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'node:crypto'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { transformLogToCard } from '@/lib/frontend-transform'
+import { uniqueValues } from '@/lib/query-helpers'
 
 function isAuthorized(req: NextRequest): boolean {
   const expected = process.env.ADMIN_API_SECRET
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unable to load pending corrections' }, { status: 500 })
   }
 
-  const barcodes = (corrections || []).map((c) => c.barcode).filter(Boolean) as string[]
+  const barcodes = uniqueValues((corrections || []).map((c) => c.barcode))
   const productMap = new Map<string, { brand: string | null; image_url: string | null; health_score: number | null }>()
   if (barcodes.length > 0) {
     const { data: products, error: productsError } = await supabaseAdmin

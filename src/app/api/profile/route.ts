@@ -7,6 +7,7 @@ import { requireAuth } from '@/lib/api-auth'
 import { computeHealthMetrics } from '@/lib/health-metrics'
 import { isAvatarStyle } from '@/lib/avatar'
 import { readPreferenceFlag, readPreferenceString } from '@/lib/account'
+import { uniqueValues } from '@/lib/query-helpers'
 
 const ProfileSchema = z.object({
   name: z.string().max(120).optional(),
@@ -134,7 +135,7 @@ export async function GET() {
       weekly_report_email: true, profile_completed: false, overallScore: null,
     } })
   }
-  const barcodes = (scoreRes.data || []).map(l => l.barcode).filter(Boolean) as string[]
+  const barcodes = uniqueValues((scoreRes.data || []).map(l => l.barcode))
   let overallScore: number | null = null
   if (barcodes.length > 0) {
     const { data: products } = await supabaseAdmin.from('products').select('health_score').in('barcode', barcodes)

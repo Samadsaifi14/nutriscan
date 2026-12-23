@@ -28,14 +28,30 @@ export default function Leaderboard() {
   const me: Row | null = data?.me ?? null
 
   async function setOptIn(v: boolean) {
-    const r = await fetch('/api/profile', {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ leaderboard_opt_in: v }),
+    // Optimistic: flip the toggle (and drop your row when hiding) right
+    // away; roll back if saving fails. Turning it on does not invent a
+    // rank — the refetch below supplies the real row.
+    await queryClient.cancelQueries({ queryKey: ['leaderboard'] })
+    const previous = queryClient.getQueryData(['leaderboard'])
+    queryClient.setQueryData(['leaderboard'], (old: any) => old && {
+      ...old,
+      me: old.me ? { ...old.me, optIn: v } : old.me,
+      leaderboard: v ? old.leaderboard : (old.leaderboard ?? []).filter((u: Row) => !u.isMe),
     })
-    if (!r.ok) { toast.error('Could not save'); return }
-    toast.success(v ? 'You are on the leaderboard' : 'Hidden from the leaderboard')
-    queryClient.invalidateQueries({ queryKey: ['leaderboard'] })
-    queryClient.invalidateQueries({ queryKey: ['profile'] })
+    try {
+      const r = await fetch('/api/profile', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leaderboard_opt_in: v }),
+      })
+      if (!r.ok) throw new Error('save failed')
+      toast.success(v ? 'You are on the leaderboard' : 'Hidden from the leaderboard')
+    } catch {
+      queryClient.setQueryData(['leaderboard'], previous)
+      toast.error('Could not save')
+    } finally {
+      queryClient.invalidateQueries({ queryKey: ['leaderboard'] })
+      queryClient.invalidateQueries({ queryKey: ['profile'] })
+    }
   }
 
   return (

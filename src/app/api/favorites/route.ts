@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { requireAuth } from '@/lib/api-auth'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { transformLogToCard } from '@/lib/frontend-transform'
+import { uniqueValues } from '@/lib/query-helpers'
 
 const FavoriteSchema = z.object({
   product_name: z.string().min(1),
@@ -29,7 +30,7 @@ export async function GET() {
   }
 
   // Fetch product data for favorites with barcodes
-  const barcodes = (favorites || []).map((f) => f.barcode).filter(Boolean) as string[]
+  const barcodes = uniqueValues((favorites || []).map((f) => f.barcode))
   const productMap = new Map<string, { brand: string | null; image_url: string | null; health_score: number | null }>()
   if (barcodes.length > 0) {
     const { data: products } = await supabaseAdmin

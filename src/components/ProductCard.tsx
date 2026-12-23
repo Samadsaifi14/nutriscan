@@ -41,7 +41,7 @@ export function ProductCard({ product, analysis, onClick }: ProductCardProps) {
     return (
       <div className="product-card" style={{ width: '100%' }}>
         {product.image_url ? (
-          <Image src={product.image_url} alt={product.name} width={56} height={56} className="product-card__thumb" />
+          <Image src={product.image_url} alt={product.name} width={56} height={56} sizes="56px" loading="lazy" className="product-card__thumb" />
         ) : (
           <div className="product-card__thumb" />
         )}
@@ -70,6 +70,8 @@ export function ProductCard({ product, analysis, onClick }: ProductCardProps) {
           alt={product.name}
           width={56}
           height={56}
+          sizes="56px"
+          loading="lazy"
           className="product-card__thumb"
         />
       ) : (

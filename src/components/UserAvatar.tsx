@@ -25,6 +25,10 @@ export function UserAvatar({
       <img
         src={imageUrl!}
         alt={name ? `${name}'s avatar` : 'Your avatar'}
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
         style={{ ...common, objectFit: 'cover' }}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}

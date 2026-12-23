@@ -3,6 +3,7 @@ import { analyzeBarcode, inferCategory } from './barcode-intelligence'
 import { formatProduct, cacheProduct, searchIndianProductWeb, estimateProductWithAI, parseNum, parseSodium, parseList, extractNutrition } from './scan-helpers'
 import { fillNutritionIfMissing, getCategoryNutrition } from './nutrition-helpers'
 import { scrapeOffEnrichment } from './scraper-client'
+import { TtlCache } from './product-cache'
 
 type Confidence = 'exact' | 'high' | 'estimated' | 'low' | 'none'
 
@@ -27,7 +28,38 @@ export interface ScanLookupResult {
 // reliable optional layers once the budget is tight.
 const TIME_BUDGET_MS = 7500
 
+// Public product data only (see product-cache.ts): exact/high-confidence
+// barcode results are cached for the TTL and concurrent lookups of the same
+// barcode share one pipeline run. Estimated/low/not-found results are never
+// cached, so a later scan can still find better data. No personal data is
+// involved — the result is identical for every user.
+const productLookupCache = new TtlCache<ScanLookupResult>()
+const inFlightLookups = new Map<string, Promise<ScanLookupResult>>()
+
+export function invalidateProductCache(barcode: string): void {
+  productLookupCache.delete(barcode?.trim())
+}
+
 export async function lookupBarcode(barcode: string): Promise<ScanLookupResult> {
+  const key = barcode?.trim()
+  if (!key || key.length < 6) return lookupBarcodeUncached(barcode)
+  const cached = productLookupCache.get(key)
+  if (cached) return cached
+  const inFlight = inFlightLookups.get(key)
+  if (inFlight) return inFlight
+  const promise = lookupBarcodeUncached(key)
+    .then((result) => {
+      if (result.success && (result.confidence === 'exact' || result.confidence === 'high')) {
+        productLookupCache.set(key, result)
+      }
+      return result
+    })
+    .finally(() => inFlightLookups.delete(key))
+  inFlightLookups.set(key, promise)
+  return promise
+}
+
+async function lookupBarcodeUncached(barcode: string): Promise<ScanLookupResult> {
   const trimmedBarcode = barcode?.trim()
   if (!trimmedBarcode || trimmedBarcode.length < 6) {
     return { success: false, error: 'Invalid barcode', source: '', confidence: 'none', barcode }

@@ -17,6 +17,8 @@ export default function Logo({ size = 44, className = '', priority = false, link
       width={size}
       height={size}
       priority={priority}
+      loading={priority ? undefined : 'lazy'}
+      sizes={`${size}px`}
       className={`rounded-full object-cover ${className}`}
       style={{ width: size, height: size }}
     />

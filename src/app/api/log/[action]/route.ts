@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
+import { invalidateProductCache } from '@/lib/scan-product'
 
 export async function POST(
   req: NextRequest,
@@ -52,6 +53,7 @@ export async function POST(
     if (applyErr) {
       return NextResponse.json({ success: false, error: `Failed to apply to product: ${applyErr.message}` }, { status: 500 })
     }
+    invalidateProductCache(correction.barcode)
   }
 
   const status = action === 'approve' ? 'approved' : 'rejected'

@@ -11,11 +11,17 @@ export const dynamic = 'force-dynamic'
 const USER_TABLES = ['scan_history', 'meal_favorites', 'food_logs', 'user_profiles'] as const
 
 async function deleteUserData(userId: string) {
+  // Independent tables: delete in parallel, report in USER_TABLES order.
+  const results = await Promise.all(
+    USER_TABLES.map(async (table) => ({
+      table,
+      error: (await supabaseAdmin.from(table).delete().eq('user_id', userId)).error,
+    })),
+  )
   const deleted: string[] = []
   const skipped: string[] = []
   const errors: string[] = []
-  for (const table of USER_TABLES) {
-    const { error } = await supabaseAdmin.from(table).delete().eq('user_id', userId)
+  for (const { table, error } of results) {
     if (!error) deleted.push(table)
     else if (/relation .* does not exist|schema cache/i.test(error.message)) skipped.push(table)
     else errors.push(`${table}: ${error.message}`)

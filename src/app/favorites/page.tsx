@@ -13,10 +13,25 @@ export default function Favorites() {
   const queryClient = useQueryClient()
   async function removeFavorite(item: Record<string, unknown>) {
     if (!item.id) { toast.error('This favorite cannot be removed'); return }
-    const r = await fetch(`/api/favorites?id=${encodeURIComponent(String(item.id))}`, { method: 'DELETE' })
-    if (!r.ok) { toast.error('Could not remove favorite'); return }
-    toast.success('Removed from favorites')
-    queryClient.invalidateQueries({ queryKey: ['favorites'] })
+    // Optimistic: remove from the list immediately, roll back if the
+    // server delete fails.
+    await queryClient.cancelQueries({ queryKey: ['favorites'] })
+    const previous = queryClient.getQueryData(['favorites'])
+    queryClient.setQueryData(['favorites'], (old: any) => old && {
+      ...old,
+      favorites: (old.favorites ?? old.products ?? []).filter(
+        (f: Record<string, unknown>) => String(f.id) !== String(item.id)),
+    })
+    try {
+      const r = await fetch(`/api/favorites?id=${encodeURIComponent(String(item.id))}`, { method: 'DELETE' })
+      if (!r.ok) throw new Error('delete failed')
+      toast.success('Removed from favorites')
+    } catch {
+      queryClient.setQueryData(['favorites'], previous)
+      toast.error('Could not remove favorite')
+    } finally {
+      queryClient.invalidateQueries({ queryKey: ['favorites'] })
+    }
   }
 
   const { data, isLoading, error, refetch } = useQuery({

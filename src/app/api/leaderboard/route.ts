@@ -32,28 +32,30 @@ export async function GET() {
   if (!byUser.has(auth.userId)) byUser.set(auth.userId, [])
 
   const barcodes = [...new Set([...byUser.values()].flat())]
-  const scoreByBarcode = new Map<string, number>()
-  if (barcodes.length > 0) {
-    const { data: products } = await supabaseAdmin
-      .from('products').select('barcode, health_score').in('barcode', barcodes)
-    for (const p of products || []) {
-      if (p.health_score != null) scoreByBarcode.set(p.barcode, p.health_score)
-    }
-  }
-
   const userIds = [...byUser.keys()]
-  let profiles: Record<string, unknown>[] = []
-  const full = await supabaseAdmin.from('user_profiles')
-    .select('user_id, name, email, avatar_url, avatar_style, leaderboard_opt_in, food_preferences')
-    .in('user_id', userIds)
-  if (full.error) {
+
+  // Product scores and profiles both depend only on the logs above, so
+  // fetch them in parallel (two batched queries, never one per user).
+  const fetchProfiles = async (): Promise<Record<string, unknown>[]> => {
+    const full = await supabaseAdmin.from('user_profiles')
+      .select('user_id, name, email, avatar_url, avatar_style, leaderboard_opt_in, food_preferences')
+      .in('user_id', userIds)
+    if (!full.error) return (full.data || []) as Record<string, unknown>[]
     // Migration 025 not run yet: opt-in/avatar style live in food_preferences.
     const legacy = await supabaseAdmin.from('user_profiles')
       .select('user_id, name, email, avatar_url, food_preferences')
       .in('user_id', userIds)
-    profiles = (legacy.data || []) as Record<string, unknown>[]
-  } else {
-    profiles = (full.data || []) as Record<string, unknown>[]
+    return (legacy.data || []) as Record<string, unknown>[]
+  }
+  const [productsResult, profiles] = await Promise.all([
+    barcodes.length > 0
+      ? supabaseAdmin.from('products').select('barcode, health_score').in('barcode', barcodes)
+      : Promise.resolve({ data: [] as { barcode: string; health_score: number | null }[] }),
+    fetchProfiles(),
+  ])
+  const scoreByBarcode = new Map<string, number>()
+  for (const p of productsResult.data || []) {
+    if (p.health_score != null) scoreByBarcode.set(p.barcode, p.health_score)
   }
   const profileById = new Map(profiles.map(p => [String(p.user_id), p]))
 

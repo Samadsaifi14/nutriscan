@@ -9,29 +9,26 @@ export async function GET(req: NextRequest) {
     if ('response' in auth) return auth.response
     const userId = auth.userId
 
-  // Fetch profile
-  const { data: profile } = await supabaseAdmin
-    .from('user_profiles')
-    .select('*')
-    .eq('user_id', userId)
-    .single()
-
-  // Fetch food logs
-  const { data: foodLogs } = await supabaseAdmin
-    .from('food_logs')
-    .select('*')
-    .eq('user_id', userId)
-    .order('logged_at', { ascending: false })
+  // All four tables are independent: one parallel round-trip, not four
+  // sequential waits.
+  const [profileRes, foodLogsRes, scanHistoryRes, favoritesRes] = await Promise.all([
+    supabaseAdmin.from('user_profiles').select('*').eq('user_id', userId).single(),
+    supabaseAdmin.from('food_logs').select('*').eq('user_id', userId)
+      .order('logged_at', { ascending: false }),
+    supabaseAdmin.from('scan_history').select('*').eq('user_id', userId)
+      .order('scanned_at', { ascending: false }),
+    supabaseAdmin.from('meal_favorites').select('*').eq('user_id', userId),
+  ])
 
   const exportData = {
     exported_at: new Date().toISOString(),
     app: 'NutriScan',
     operator: 'Samad Saifi, New Delhi, Delhi, India',
     data: {
-      profile: profile || null,
-      food_logs: foodLogs || [],
-      scan_history: (await supabaseAdmin.from('scan_history').select('*').eq('user_id', userId).order('scanned_at', { ascending: false })).data || [],
-      favorites: (await supabaseAdmin.from('meal_favorites').select('*').eq('user_id', userId)).data || [],
+      profile: profileRes.data || null,
+      food_logs: foodLogsRes.data || [],
+      scan_history: scanHistoryRes.data || [],
+      favorites: favoritesRes.data || [],
     },
   }
 

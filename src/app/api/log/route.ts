@@ -6,6 +6,7 @@ import { requireAuth } from '@/lib/api-auth'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { checkRateLimit } from '@/lib/rateLimit'
 import { transformLogToCard } from '@/lib/frontend-transform'
+import { uniqueValues } from '@/lib/query-helpers'
 
 // GET handler - retrieve meal history
 export async function GET(req: NextRequest) {
@@ -14,12 +15,19 @@ export async function GET(req: NextRequest) {
     if ('response' in auth) return auth.response
     const userId = auth.userId
 
-    const { data: logs, error: logsError } = await supabaseAdmin
-      .from('food_logs')
-      .select('*')
-      .eq('user_id', userId)
-      .order('logged_at', { ascending: false })
-      .limit(50)
+    // Meal logs and scan history are independent: fetch both in parallel
+    // instead of waiting for one before starting the other.
+    const [{ data: logs, error: logsError }, { data: history }] = await Promise.all([
+      supabaseAdmin
+        .from('food_logs')
+        .select('*')
+        .eq('user_id', userId)
+        .order('logged_at', { ascending: false })
+        .limit(50),
+      supabaseAdmin
+        .from('scan_history').select('*').eq('user_id', userId)
+        .order('scanned_at', { ascending: false }).limit(50),
+    ])
 
     if (logsError) {
       console.error('Get logs error:', logsError.message)
@@ -30,7 +38,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Fetch product data for all barcodes
-    const barcodes = (logs || []).map((l) => l.barcode).filter(Boolean) as string[]
+    const barcodes = uniqueValues((logs || []).map((l) => l.barcode))
     const productMap = new Map<string, { brand: string | null; image_url: string | null; health_score: number | null }>()
     if (barcodes.length > 0) {
       const { data: products } = await supabaseAdmin
@@ -48,9 +56,6 @@ export async function GET(req: NextRequest) {
         id: log.id, source: 'food_log', scanned_at: log.logged_at }
     })
 
-    const { data: history } = await supabaseAdmin
-      .from('scan_history').select('*').eq('user_id', userId)
-      .order('scanned_at', { ascending: false }).limit(50)
     const historyCards = (history || []).map((h: any) => ({
       product: { barcode: h.barcode, name: h.product_name || 'Product', brand: h.brand || '', image_url: h.image_url },
       analysis: { health_score: h.health_score ?? 5, health_rating: h.health_rating || 'moderate' },
@@ -168,11 +173,15 @@ export async function DELETE(req: NextRequest) {
   const params = req.nextUrl.searchParams
   const missingTable = (msg: string) => /relation .* does not exist|schema cache/i.test(msg)
   if (params.get('all') === '1') {
-    const errors: string[] = []
-    for (const table of ['scan_history', 'food_logs']) {
-      const { error } = await supabaseAdmin.from(table).delete().eq('user_id', auth.userId)
-      if (error && !missingTable(error.message)) errors.push(`${table}: ${error.message}`)
-    }
+    const results = await Promise.all(
+      ['scan_history', 'food_logs'].map(async (table) => ({
+        table,
+        error: (await supabaseAdmin.from(table).delete().eq('user_id', auth.userId)).error,
+      })),
+    )
+    const errors = results
+      .filter(({ error }) => error && !missingTable(error.message))
+      .map(({ table, error }) => `${table}: ${error!.message}`)
     if (errors.length) return NextResponse.json({ success: false, error: errors.join('; ') }, { status: 500 })
     return NextResponse.json({ success: true })
   }

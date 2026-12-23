@@ -31,7 +31,7 @@ BarcodeScanner (BarcodeDetector API)
 
 ▼
 
-GET /api/scan?barcode={value}  (src/app/api/scan/route.ts)
+POST /api/scan { barcode }  (src/app/api/scan/route.ts → src/lib/scan-product.ts)
 
 │
 
@@ -507,3 +507,49 @@ latency from Indian users. Verify this in the Supabase dashboard.
 | pending_scans polling loop | Excessive DB reads | Replace with Supabase Realtime subscription |
 | Rate limit table growth | Query slowdown | Cron cleanup of rows older than 24h |
 | Large git history (CSV files) | Slow clone | Resolved via `git filter-repo` |
+
+
+---
+
+## Performance (2026-12-23 pass)
+
+- **No N+1 queries.** Related rows are fetched in one batched,
+  de-duplicated `.in('barcode', …)` query (`src/lib/query-helpers.ts`) and
+  joined in memory: dashboard, meal/scan history, favorites, leaderboard,
+  profile, admin pending queue. Independent queries run in parallel
+  (`Promise.all`): history (logs + scan history), leaderboard (product
+  scores + profiles), data export (4 tables), account/history deletion.
+  The weekly-report cron reads all recipients' logs and scans in two
+  chunked (200 user ids), paged (1000-row pages) queries grouped in memory,
+  instead of two queries per user; email sending remains sequential to
+  respect Resend rate limits.
+- **Indexes.** Migration `026_performance_indexes.sql` adds composite
+  indexes for the real query shapes — `food_logs(user_id, logged_at DESC)`,
+  `food_logs(logged_at DESC, user_id, barcode)` (leaderboard),
+  `meal_favorites(user_id, created_at DESC)`,
+  `product_corrections(status, created_at DESC)`, a weekly-report recipient
+  index, and `pg_trgm` GIN indexes for the ILIKE product search. Earlier
+  migrations already index `products(barcode)` (unique),
+  `scan_history(user_id, scanned_at DESC)`, `rate_limits(user_id, action,
+  created_at DESC)` and single-column `user_id`/`logged_at`. Samad runs 026
+  in the Supabase SQL editor; it is idempotent, skips missing
+  tables/columns, and no code depends on it.
+- **Caching.** Public barcode product results (exact/high confidence only)
+  are cached in-memory per warm instance for 1 hour with in-flight request
+  de-duplication (`src/lib/product-cache.ts`); estimated/low/not-found
+  results are never cached, and product corrections/enrichment invalidate
+  the entry. Personal data (profile, history, favorites, leaderboard) is
+  never put in this shared cache. The Supabase `products` table remains the
+  durable product cache, Open Food Facts search uses Next.js
+  `revalidate: 3600`, and React Query uses a 5-minute `staleTime` on the
+  client.
+- **Lazy loading.** Product thumbnails, avatars and non-hero logos use
+  `loading="lazy"` with explicit sizes (landing BIO-YOU logo stays
+  `priority`). Results-tab panels (household servings, front-of-pack,
+  allergen notices, structured ingredients) and shopping links are
+  `next/dynamic` code-split; the scanner already dynamically imports ZXing
+  and Tesseract OCR only when needed.
+- **Optimistic UI.** Removing a favorite/history entry, settings toggles,
+  leaderboard opt-in and save-to-favorites update the UI immediately and
+  roll back to the previous cached state if the server request fails, then
+  refetch to reconcile. No rank or row is invented optimistically.

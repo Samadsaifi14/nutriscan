@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { scoreProduct, type NutritionPer100g } from '@/lib/health-engine'
 import { requireAuth, enforceRateLimit } from '@/lib/api-auth'
+import { invalidateProductCache } from '@/lib/scan-product'
 
 // Background enrichment pipeline for low-confidence products.
 // Called fire-and-forget after AI estimation or partial data returns.
@@ -98,6 +99,7 @@ export async function POST(req: NextRequest) {
         last_updated: new Date().toISOString(),
       }, { onConflict: 'barcode', ignoreDuplicates: false })
 
+      invalidateProductCache(barcode)
       console.log(`✅ Enriched product ${barcode} updated with score ${scored.score}/10`)
     } else {
       console.log(`❌ Could not enrich ${barcode} — no additional data found`)

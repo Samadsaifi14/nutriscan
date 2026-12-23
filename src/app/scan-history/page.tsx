@@ -13,10 +13,24 @@ export default function ScanHistory() {
   const queryClient = useQueryClient()
   async function removeEntry(scan: Record<string, unknown>) {
     if (!scan.id || !scan.source) { toast.error('This entry cannot be removed'); return }
-    const r = await fetch(`/api/log?id=${encodeURIComponent(String(scan.id))}&source=${encodeURIComponent(String(scan.source))}`, { method: 'DELETE' })
-    if (!r.ok) { toast.error('Could not remove entry'); return }
-    toast.success('Removed from history')
-    queryClient.invalidateQueries({ queryKey: ['scanHistory'] })
+    // Optimistic: remove immediately, roll back if the server delete fails.
+    await queryClient.cancelQueries({ queryKey: ['scanHistory'] })
+    const previous = queryClient.getQueryData(['scanHistory'])
+    queryClient.setQueryData(['scanHistory'], (old: any) => old && {
+      ...old,
+      scans: (old.scans ?? old.logs ?? []).filter(
+        (s: Record<string, unknown>) => !(String(s.id) === String(scan.id) && s.source === scan.source)),
+    })
+    try {
+      const r = await fetch(`/api/log?id=${encodeURIComponent(String(scan.id))}&source=${encodeURIComponent(String(scan.source))}`, { method: 'DELETE' })
+      if (!r.ok) throw new Error('delete failed')
+      toast.success('Removed from history')
+    } catch {
+      queryClient.setQueryData(['scanHistory'], previous)
+      toast.error('Could not remove entry')
+    } finally {
+      queryClient.invalidateQueries({ queryKey: ['scanHistory'] })
+    }
   }
 
   const { data, isLoading, error, refetch } = useQuery({

@@ -4,9 +4,18 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { AlertTriangle, Info, Heart, ExternalLink, ClipboardCheck, RefreshCw, Search, Activity, Shield, Leaf, ArrowRight, CheckCircle2 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { HealthScoreRing } from "@/components/HealthScoreRing";
-import { ShoppingLinks } from "@/components/ShoppingLinks";
+import dynamic from "next/dynamic";
 import OverviewTab from "@/components/results/OverviewTab";
-import { AllergenNoticesPanel, FrontOfPackPanel, HouseholdServingPanel, StructuredIngredientsPanel } from "@/components/results/FutureScopePanels";
+
+// Below-the-fold / other-tab panels are code-split: they download only when
+// their tab is opened, keeping the initial result view lighter. The scanner
+// already does the same for ZXing (@zxing/browser) and Tesseract (OCR).
+const panelLoading = () => <div className="card stack--sm" aria-busy="true"><p className="text-sm text-sand">Loading…</p></div>;
+const ShoppingLinks = dynamic(() => import("@/components/ShoppingLinks").then(m => m.ShoppingLinks), { loading: panelLoading });
+const HouseholdServingPanel = dynamic(() => import("@/components/results/FutureScopePanels").then(m => m.HouseholdServingPanel), { loading: panelLoading });
+const FrontOfPackPanel = dynamic(() => import("@/components/results/FutureScopePanels").then(m => m.FrontOfPackPanel), { loading: panelLoading });
+const AllergenNoticesPanel = dynamic(() => import("@/components/results/FutureScopePanels").then(m => m.AllergenNoticesPanel), { loading: panelLoading });
+const StructuredIngredientsPanel = dynamic(() => import("@/components/results/FutureScopePanels").then(m => m.StructuredIngredientsPanel), { loading: panelLoading });
 import { HOUSEHOLD_PRESETS } from "@/lib/household-servings";
 import { cn } from "@/lib/utils";
 import type { ScanResultPayload } from "@/types/scanResult";
@@ -237,7 +246,9 @@ export default function ResultsPage() {
   const remainingConcerns = analysis.harmful_ingredients?.slice(1) ?? [];
 
   async function saveFavorite() {
-    if (!product || !nutrition) return;
+    if (!product || !nutrition || saved) return;
+    // Optimistic: heart fills immediately, un-fills if saving fails.
+    setSaved(true);
     try {
       const res = await fetch("/api/favorites", {
         method: "POST",
@@ -253,12 +264,13 @@ export default function ResultsPage() {
         }),
       });
       if (res.ok) {
-        setSaved(true);
         toast.success("Saved to favorites");
       } else {
+        setSaved(false);
         toast.error("Could not save");
       }
     } catch {
+      setSaved(false);
       toast.error("Could not save");
     }
   }

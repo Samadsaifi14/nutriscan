@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 import { transformLogToCard, computeStreak, computeTrend } from '@/lib/frontend-transform'
 import { requireAuth } from '@/lib/api-auth'
+import { uniqueValues } from '@/lib/query-helpers'
 
 export async function GET(req: NextRequest) {
   try {
@@ -52,7 +53,7 @@ export async function GET(req: NextRequest) {
     const thisWeek = currentWeekResult.count || 0
 
     // Fetch product data for recent logs by barcode
-    const barcodes = recentLogsRaw.map((l) => l.barcode).filter(Boolean) as string[]
+    const barcodes = uniqueValues(recentLogsRaw.map((l) => l.barcode))
     const productMap = new Map<string, { brand: string | null; image_url: string | null; health_score: number | null }>()
     if (barcodes.length > 0) {
       const { data: products } = await supabaseAdmin
