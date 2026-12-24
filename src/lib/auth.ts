@@ -1,12 +1,15 @@
 import type { NextAuthOptions } from 'next-auth'
 import GoogleProvider from 'next-auth/providers/google'
+import { isAuthConfigured } from './auth-config'
 
 /** Google ("Gmail") sign-in guardrail.
- *  Active only when GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET + NEXTAUTH_SECRET
- *  are set (Vercel env). Until then the app keeps its previous anonymous mode
- *  and /auth/signin explains the setup — see docs/AUTH_SUPABASE_SETUP.md. */
+ *  Active only when GOOGLE_CLIENT_ID (a real Google OAuth client ID) +
+ *  GOOGLE_CLIENT_SECRET + NEXTAUTH_SECRET are set (Vercel env). Placeholder
+ *  values, as used by CI, do not activate it. Until then the app keeps its
+ *  previous anonymous mode and /auth/signin explains the setup — see
+ *  docs/AUTH_SUPABASE_SETUP.md. */
 export function authConfigured(): boolean {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.NEXTAUTH_SECRET)
+  return isAuthConfigured()
 }
 
 export const authOptions: NextAuthOptions = {

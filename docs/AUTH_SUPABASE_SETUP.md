@@ -1,8 +1,11 @@
 # Google sign-in, Supabase profile/history, weekly email — setup
 
 Implemented 2026-12-22. The guardrail activates automatically once the env
-vars below exist; until then the site stays in its previous anonymous mode
-and `/auth/signin` says setup is pending (no lock-out).
+vars below exist with real values (`GOOGLE_CLIENT_ID` must be a genuine
+Google OAuth client ID, ending in `.apps.googleusercontent.com` — see
+`src/lib/auth-config.ts`); until then, and for placeholder values such as
+CI's dummy env, the site stays in its previous anonymous mode and
+`/auth/signin` says setup is pending (no lock-out).
 
 ## 1. Google OAuth (Gmail sign-in)
 1. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID (Web).
