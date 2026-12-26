@@ -19,11 +19,12 @@
   --topbar-h:64px; --nav-h:72px; --fab-size:64px; --fab-lift:56px;
   --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
   --header-offset:calc(var(--topbar-h) + var(--safe-top)); --footer-offset:calc(var(--nav-h) + var(--safe-bottom)); --content-max:520px;
-  --fs-hero:clamp(38px,10vw,54px); --fs-h1:30px; --fs-h2:24px; --fs-h3:18px; --fs-body:15px; --fs-sm:14px; --fs-xs:12px; --fs-2xs:11px; --fs-3xs:10px;
+  --fs-hero:clamp(38px,10vw,54px); --fs-h1:30px; --fs-h2:24px; --fs-h3:18px; --fs-body:15px; --fs-sm:14px; --fs-xs:12px; --fs-2xs:12px; --fs-3xs:12px;
   --sp-1:2px; --sp-2:4px; --sp-3:8px; --sp-4:12px; --sp-5:18px; --sp-6:24px; --sp-7:32px; --sp-8:48px;
   --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:26px; --r-2xl:34px; --r-full:9999px;
   --ease-out:cubic-bezier(.16,1,.3,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
   --dur-fast:140ms; --dur-base:220ms; --dur-slow:420ms;
+  --risk-red:var(--rust); --muted-2:var(--sand); --clay-light:#d98a63; --font-display:var(--font-geist);
   --z-content:0; --z-tabbar:30; --z-nav:40; --z-fab:45; --z-topbar:50; --z-scan:60; --z-modal:70; --z-toast:80; --z-cookie:90; --z-grain:9999;
 }
 
@@ -39,7 +40,7 @@ button,input,textarea,select{font:inherit} button{color:inherit} a{color:inherit
 .glass,.glass-strong{background:var(--glass-fill);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-highlight),0 18px 60px rgba(34,57,46,.14);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .glass-strong{background:var(--glass-fill-strong)}
 
-.page{position:relative;max-width:var(--content-max);margin:0 auto;min-height:100dvh;padding-top:calc(var(--header-offset) + var(--sp-5));padding-bottom:calc(var(--footer-offset) + var(--fab-size) - var(--fab-lift) + var(--sp-5));background:var(--bg)}
+.page{position:relative;max-width:var(--content-max);margin:0 auto;min-height:100svh;min-height:100dvh;padding-top:calc(var(--header-offset) + var(--sp-5));padding-bottom:calc(var(--footer-offset) + var(--fab-size) - var(--fab-lift) + var(--sp-5));background:var(--bg)}
 .px-page{padding-left:var(--sp-5);padding-right:var(--sp-5)} .p-page{padding:var(--sp-5)} .mt-section{margin-top:var(--sp-7)} .mb-section{margin-bottom:var(--sp-7)} .gap-list{gap:var(--sp-4)}
 .stack{display:flex;flex-direction:column;gap:var(--sp-5)} .stack--xs{display:flex;flex-direction:column;gap:var(--sp-2)} .stack--sm{display:flex;flex-direction:column;gap:var(--sp-3)} .stack--md{display:flex;flex-direction:column;gap:var(--sp-4)}
 .row{display:flex;align-items:center;gap:var(--sp-5)} .row--sm{display:flex;align-items:center;gap:var(--sp-3)} .row--md{display:flex;align-items:center;gap:var(--sp-4)} .row--lg{display:flex;align-items:center;gap:var(--sp-6)} .flex-1{flex:1 1 0%}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -144,3 +145,66 @@ button{-webkit-tap-highlight-color:transparent}
 .modal-scrim{position:fixed;inset:0;z-index:var(--z-modal);background:rgba(34,57,46,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .modal-card{background:var(--surface);border-radius:var(--r-xl);padding:var(--sp-6);width:min(100%,480px);box-shadow:0 24px 60px rgba(34,57,46,.25)}
 @media(min-width:640px){.modal-scrim{align-items:center}}
+
+/* Design-polish pass (2026-12-26) — 17-point reel, applicable items only.
+   Identity preserved: BIO-YOU logo, calm sage/cream palette, sign-in guardrail. */
+:root{
+  /* 4: shades stay in one hue family (sage-green ink, terracotta, moss) */
+  --shadow-ink:rgba(34,57,46,.14); --shadow-clay:rgba(201,111,74,.30);
+  --shadow-moss:rgba(77,138,90,.30); --shadow-rust:rgba(194,80,63,.28);
+  /* 6: eased (multi-stop) gradient — no hard banding where a fade is used */
+  --fade-sage:linear-gradient(180deg,#eef4e8 0%,#f2f6ec 38%,#f7f8f1 68%,#fdfcf8 100%);
+  --focus-ring:var(--moss);
+}
+/* 12: no sideways page scroll (intentional .h-scroll/.filter-row rails keep theirs) */
+html,body{overflow-x:clip}
+img,video,svg{max-width:100%}
+/* 1: fewer alignment lines — one left edge; centred only for empty states/nav */
+.page{text-align:left}
+/* 5: button labels stay on one line */
+.btn,.chip,.landing-primary,.safer-cta,.fab-menu a,.segmented .chip{white-space:nowrap}
+.btn,.landing-primary,.safer-cta{text-wrap:nowrap}
+/* 7: slashed zero + tabular figures in mono/code contexts */
+.text-mono,.stat-card__value,.landing-process__number,code,kbd,samp{
+  font-variant-numeric:tabular-nums slashed-zero;
+  font-feature-settings:"tnum" 1,"zero" 1;
+}
+/* 11: one visible focus ring everywhere (keyboard only) */
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px;border-radius:var(--r-xs)}
+.input:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+/* 13: no thin/small text — floor sizes, body weight floor */
+.result-hero__source,.landing-wordmark__meta{font-size:12px}
+.landing-kicker,.landing-process__number,.scan-control,.landing-trust span{font-size:12px}
+.tab-bar__item{font-size:clamp(12px,3.4vw,13px)}
+.text-body,.text-body-lg{font-weight:500}
+/* 15: full-height screens use small-viewport units (mobile browser chrome) */
+.scan-overlay,.modal-scrim{min-height:100svh}
+.full-screen{min-height:100svh;min-height:100dvh}
+/* 16: shadows tinted by the surface colour, never neutral black/grey */
+.btn--primary{box-shadow:0 8px 22px var(--shadow-clay)}
+.btn--success,.safer-cta{box-shadow:0 12px 32px var(--shadow-moss)}
+.btn--danger{box-shadow:0 8px 22px var(--shadow-rust)}
+.landing-primary{box-shadow:0 14px 32px rgba(30,70,51,.30)}
+.card,.stat-card,.result-panel{box-shadow:0 8px 28px rgba(34,57,46,.07)}
+/* 6: hero fade uses the eased multi-stop gradient */
+.landing-hero{background:var(--fade-sage)}
+/* 8: overlapping avatar stack fades/moves as one group, ring separates faces */
+.avatar-stack{display:inline-flex;align-items:center;transition:opacity var(--dur-base) var(--ease-out)}
+.avatar-stack>*{margin-left:-10px;border:2px solid var(--bg);border-radius:var(--r-full);transition:transform var(--dur-base) var(--ease-out)}
+.avatar-stack>*:first-child{margin-left:0}
+.avatar-stack:hover>*{transform:translateX(2px)}
+.avatar-stack:hover>*:first-child{transform:none}
+/* 9: highlight sticks out past the text without shifting layout */
+mark,.highlight{background:linear-gradient(transparent 58%,rgba(185,125,42,.32) 58%);color:inherit;padding:0 .12em;margin:0 -.12em;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* 17: hanging punctuation for quoted text */
+blockquote,.hanging-quote{text-indent:-.45em;hanging-punctuation:first last}
+blockquote{margin:0;padding-left:1.1em;border-left:3px solid var(--border-3);color:var(--sand);line-height:1.55}
+/* 14: verdict carries words + icon + colour together (never colour alone) */
+.result-verdict--healthy{color:var(--moss);border-color:var(--moss);background:var(--moss-bg)}
+.result-verdict--moderate{color:var(--amber);border-color:var(--amber);background:var(--amber-bg)}
+.result-verdict--harmful{color:var(--rust);border-color:var(--rust);background:var(--rust-bg)}
+/* 1 (cont.): landing wordmark keeps two clean alignment lines, no overlap */
+.landing-wordmark{gap:12px}
+.landing-wordmark>span:first-child{flex:0 0 auto;white-space:nowrap}
+.landing-wordmark__meta{min-width:0;text-align:right;justify-content:flex-end;line-height:1.35}
+.landing-wordmark__meta svg{flex:0 0 auto}

@@ -21,8 +21,23 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nutriscan-theta.vercel.app"),
   title: "NutriScan — Scan. Understand. Choose better.",
   description: "Scan any packaged food and get an instant, India-specific health verdict.",
+  openGraph: {
+    type: "website",
+    siteName: "NutriScan",
+    title: "NutriScan — Scan. Understand. Choose better.",
+    description: "Scan any packaged food and get an instant, India-specific health verdict.",
+    url: "https://nutriscan-theta.vercel.app",
+    images: [{ url: "/logo.png", width: 1024, height: 1024, alt: "BIO-YOU NutriScan logo" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "NutriScan — Scan. Understand. Choose better.",
+    description: "Scan any packaged food and get an instant, India-specific health verdict.",
+    images: ["/logo.png"],
+  },
   manifest: "/manifest.json",
   icons: {
     icon: [

@@ -51,7 +51,7 @@ export function HouseholdServingPanel({ nutrition }: { nutrition: Per100Nutritio
         {portion.saturatedFat != null && <span className="text-xs text-sand"><strong className="text-cream">{portion.saturatedFat} g</strong> saturated fat</span>}
         {portion.protein != null && <span className="text-xs text-sand"><strong className="text-cream">{portion.protein} g</strong> protein</span>}
       </div>
-      <p className="text-[10px] text-sand">{portion.preset.hint}. Amounts are scaled from the label’s per-100 g/ml values; a katori or handful varies by home and food, so treat this as an estimate.</p>
+      <p className="text-xs text-sand">{portion.preset.hint}. Amounts are scaled from the label’s per-100 g/ml values; a katori or handful varies by home and food, so treat this as an estimate.</p>
     </section>
   );
 }
@@ -76,14 +76,14 @@ export function FrontOfPackPanel({ nutrition, healthScore }: { nutrition: Per100
             <div key={item.nutrient} className="row" style={{ justifyContent: "space-between", gap: 8 }}>
               <div>
                 <p className="text-sm text-cream">{item.label}</p>
-                <p className="text-[10px] text-sand">{item.thresholds}</p>
+                <p className="text-xs text-sand">{item.thresholds}</p>
               </div>
               <span className="row" style={{ gap: 8 }}>
                 <span className="text-mono text-sm text-cream" style={{ whiteSpace: "nowrap" }}>
                   {item.value != null ? `${item.value} ${item.unit}` : "—"}
                 </span>
                 <span
-                  className="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  className="px-2 py-0.5 rounded-full text-xs font-bold"
                   style={{ background: style.bg, color: style.fg }}
                   aria-label={`${item.label}: ${style.label}`}
                 >
@@ -95,7 +95,7 @@ export function FrontOfPackPanel({ nutrition, healthScore }: { nutrition: Per100
         })}
       </div>
       <p className="text-xs text-sand">{benchmarkAgreement(healthScore, items)}</p>
-      <p className="text-[10px] text-sand">Agreement with a benchmark is a sanity check, not expert validation of the HealthOX score.</p>
+      <p className="text-xs text-sand">Agreement with a benchmark is a sanity check, not expert validation of the HealthOX score.</p>
     </section>
   );
 }
@@ -124,7 +124,7 @@ export function AllergenNoticesPanel({
         <div key={notice.allergen} className="rounded-lg p-3" style={{ background: "var(--clay-bg)", border: "1px solid var(--clay)" }}>
           <div className="row" style={{ justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
             <p className="text-sm font-semibold text-cream">{notice.title}</p>
-            <span className="text-[10px] text-sand">
+            <span className="text-xs text-sand">
               {notice.source === "product" ? "Declared in this product" : notice.source === "profile" ? "From your profile allergies" : "In this product and your profile"}
               {" · "}{notice.evidence}
             </span>
@@ -133,7 +133,7 @@ export function AllergenNoticesPanel({
           <p className="text-xs text-cream mt-1">{notice.notice}</p>
         </div>
       ))}
-      <p className="text-[10px] text-sand">General information only — not medical advice. Always check the pack’s allergen declaration and follow your clinician’s guidance.</p>
+      <p className="text-xs text-sand">General information only — not medical advice. Always check the pack’s allergen declaration and follow your clinician’s guidance.</p>
     </section>
   );
 }
@@ -154,18 +154,18 @@ export function StructuredIngredientsPanel({ ingredientsText }: { ingredientsTex
             <div>
               <p className="text-sm text-cream" style={{ textTransform: "capitalize" }}>{row.name}</p>
               {row.subIngredients.length > 0 && (
-                <p className="text-[10px] text-sand">contains: {row.subIngredients.join(", ")}</p>
+                <p className="text-xs text-sand">contains: {row.subIngredients.join(", ")}</p>
               )}
             </div>
             <span className="row" style={{ gap: 4, flexWrap: "wrap", justifyContent: "flex-end" }}>
               {row.percent != null && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: "var(--surface-2)", color: "var(--cream)" }}>{row.percent}%</span>
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "var(--surface-2)", color: "var(--cream)" }}>{row.percent}%</span>
               )}
               {row.quantity && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: "var(--surface-2)", color: "var(--cream)" }}>{row.quantity}</span>
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "var(--surface-2)", color: "var(--cream)" }}>{row.quantity}</span>
               )}
               {row.additiveCodes.map((code) => (
-                <span key={code} className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: "var(--clay-bg)", color: "var(--clay)", border: "1px solid var(--clay)" }}>{code}</span>
+                <span key={code} className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "var(--clay-bg)", color: "var(--clay)", border: "1px solid var(--clay)" }}>{code}</span>
               ))}
             </span>
           </div>

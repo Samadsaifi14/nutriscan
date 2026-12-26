@@ -344,9 +344,9 @@ export default function ResultsPage() {
               <p className="text-body text-sand mt-2">
                 {product.brand ? <>by <span className="text-cream font-semibold">{product.brand}</span></> : <>Brand not listed</>}
               </p>
-<div className="result-verdict">
-                <AlertTriangle size={18} />
-                {analysis.health_rating === "healthy" ? "Lower concern" : analysis.health_rating === "moderate" ? "Review this choice" : "High concern"}
+<div className={`result-verdict result-verdict--${analysis.health_rating === "healthy" ? "healthy" : analysis.health_rating === "moderate" ? "moderate" : "harmful"}`} role="status">
+                {analysis.health_rating === "healthy" ? <CheckCircle2 size={18} aria-hidden /> : <AlertTriangle size={18} aria-hidden />}
+                {analysis.health_rating === "healthy" ? "Lower concern — good choice" : analysis.health_rating === "moderate" ? "Review this choice — eat occasionally" : "High concern — limit this"}
               </div>
               <p className="text-sm text-sand mt-3">
                 <strong className="text-clay">{analysis.harmful_ingredients?.length ?? 0}</strong>{" "}
@@ -478,20 +478,20 @@ export default function ResultsPage() {
                     <div key={`${item.name}-${index}`} className="rounded-lg p-3" style={{ background: colors.background, border: `1px solid ${colors.border}` }}>
                       <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
                         <p className="text-sm font-semibold" style={{ color: colors.text }}>{item.name}</p>
-                        <span className="text-[10px] text-sand">{item.evidence === 'additive_database' ? 'Additive reference' : 'Label explanation'}</span>
+                        <span className="text-xs text-sand">{item.evidence === 'additive_database' ? 'Additive reference' : 'Label explanation'}</span>
                       </div>
                       <p className="text-xs text-cream mt-1">{item.plainLanguage}</p>
                       <p className="text-xs text-sand mt-1">{item.note}</p>
                       {item.safeLimit && <p className="text-xs text-cream mt-1"><strong>Reference limit:</strong> {item.safeLimit}</p>}
                       {item.sourceUrl && (
-                        <a className="inline-flex items-center gap-1 text-[10px] mt-1" style={{ color: 'var(--clay)' }} href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+                        <a className="inline-flex items-center gap-1 text-xs mt-1" style={{ color: 'var(--clay)' }} href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
                           {item.sourceName || 'Official source'} <ExternalLink size={10} />
                         </a>
                       )}
                     </div>
                   );
                 })}
-                <p className="text-[10px] text-sand">Reference framework: the product label and linked public toxicology sources. A numerical ADI is a lifetime population-level reference, not a per-product guarantee or personal prescription.</p>
+                <p className="text-xs text-sand">Reference framework: the product label and linked public toxicology sources. A numerical ADI is a lifetime population-level reference, not a per-product guarantee or personal prescription.</p>
               </div>
             )}
             {(researchingIngredients || ingredientResearch.length > 0) && (
@@ -500,19 +500,19 @@ export default function ResultsPage() {
                   {researchingIngredients ? <RefreshCw size={16} className="animate-spin text-clay" /> : <Search size={16} className="text-moss" />}
                   <div>
                     <p className="text-sm text-cream font-semibold">Live ingredient identity research</p>
-                    <p className="text-[10px] text-sand">Official NIH PubChem lookup for label terms without a toxicology match.</p>
+                    <p className="text-xs text-sand">Official NIH PubChem lookup for label terms without a toxicology match.</p>
                   </div>
                 </div>
                 {ingredientResearch.map((item) => (
                   <div key={item.ingredient} className="rounded-lg p-3" style={{ background: 'var(--surface-2)' }}>
                     <p className="text-xs text-cream font-semibold">{item.ingredient} <span className="text-sand">· matched to {item.matchedName}</span></p>
                     <p className="text-xs text-sand mt-1">{item.description}</p>
-                    <a className="inline-flex items-center gap-1 text-[10px] mt-1" style={{ color: 'var(--clay)' }} href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    <a className="inline-flex items-center gap-1 text-xs mt-1" style={{ color: 'var(--clay)' }} href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
                       {item.sourceName} <ExternalLink size={10} />
                     </a>
                   </div>
                 ))}
-                {!researchingIngredients && <p className="text-[10px] text-sand">Identity information does not establish harm at the amount used in this product.</p>}
+                {!researchingIngredients && <p className="text-xs text-sand">Identity information does not establish harm at the amount used in this product.</p>}
               </div>
             )}
             {parsedIngredients.length > 0 && (
@@ -535,7 +535,7 @@ export default function ResultsPage() {
                     </span>
                   ))}
                 </div>
-                <p className="text-[10px] text-sand mt-3 flex gap-3">
+                <p className="text-xs text-sand mt-3 flex gap-3">
                   <span><span className="inline-block w-2 h-2 rounded mr-1" style={{ background: 'var(--rust)' }} />High concern</span>
                   <span><span className="inline-block w-2 h-2 rounded mr-1" style={{ background: 'var(--clay)' }} />Watch</span>
                   <span><span className="inline-block w-2 h-2 rounded mr-1" style={{ background: 'var(--muted)' }} />Not assessed</span>
@@ -559,7 +559,7 @@ export default function ResultsPage() {
                   <p className="text-xs text-sand" style={{ textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>
                     {data.alternatives.length} Healthier Alternative{data.alternatives.length > 1 ? 's' : ''} Found
                   </p>
-                  <p className="text-[10px] text-sand">vs current score: {analysis.health_score}/10</p>
+                  <p className="text-xs text-sand">vs current score: {analysis.health_score}/10</p>
                 </div>
                 {data.alternatives.map((alt, idx) => (
                   <div key={idx} className="card card--sm" style={{ borderLeft: '3px solid var(--moss)' }}>
@@ -570,12 +570,12 @@ export default function ResultsPage() {
                         {alt.brand && <p className="text-xs text-sand mt-0.5">{alt.brand}</p>}
                         <div className="flex items-center gap-2 mt-1">
                           {alt.grade && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold" style={{ background: 'rgba(61,92,46,0.12)', color: 'var(--moss)' }}>
+                            <span className="px-1.5 py-0.5 rounded text-xs font-bold" style={{ background: 'rgba(61,92,46,0.12)', color: 'var(--moss)' }}>
                               Grade {alt.grade}
                             </span>
                           )}
                           {alt.health_score > analysis.health_score && (
-                            <span className="text-[10px]" style={{ color: 'var(--moss)' }}>
+                            <span className="text-xs" style={{ color: 'var(--moss)' }}>
                               +{(alt.health_score - analysis.health_score).toFixed(1)} better
                             </span>
                           )}
@@ -588,17 +588,17 @@ export default function ResultsPage() {
                     {alt.nutrition_comparison && (
                       <div className="flex flex-wrap gap-2 mt-2">
                         {alt.nutrition_comparison.sugar && (
-                          <span className="text-[10px] px-2 py-0.5 rounded" style={{ background: 'rgba(61,92,46,0.08)' }}>
+                          <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'rgba(61,92,46,0.08)' }}>
                             Sugar {alt.nutrition_comparison.sugar.reduction}
                           </span>
                         )}
                         {alt.nutrition_comparison.sodium && (
-                          <span className="text-[10px] px-2 py-0.5 rounded" style={{ background: 'rgba(61,92,46,0.08)' }}>
+                          <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'rgba(61,92,46,0.08)' }}>
                             Sodium {alt.nutrition_comparison.sodium.reduction}
                           </span>
                         )}
                         {alt.nutrition_comparison.calories && (
-                          <span className="text-[10px] px-2 py-0.5 rounded" style={{ background: 'rgba(61,92,46,0.08)' }}>
+                          <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'rgba(61,92,46,0.08)' }}>
                             Calories {alt.nutrition_comparison.calories.reduction}
                           </span>
                         )}
@@ -606,11 +606,11 @@ export default function ResultsPage() {
                     )}
                     <div className="flex items-center gap-2 mt-2 flex-wrap">
                       {alt.availability && (
-                        <span className="text-[10px] text-sand">{alt.availability}</span>
+                        <span className="text-xs text-sand">{alt.availability}</span>
                       )}
                       {alt.shopping_url && (
                         <a href={alt.shopping_url} target="_blank" rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium transition-all"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-all"
                           style={{ background: 'rgba(61,92,46,0.1)', color: 'var(--moss)', border: '1px solid rgba(61,92,46,0.2)' }}>
                           <ExternalLink size={10} />
                           Buy on Amazon
@@ -634,7 +634,7 @@ export default function ResultsPage() {
                   <div className="row text-xs text-sand" style={{ gap: 8 }}><Search size={14} className="text-clay" /> Prefer lower sugar, sodium and saturated fat with more fibre or protein.</div>
                 </div>
                 <div>
-                  <p className="text-[10px] text-sand mb-2">Search marketplaces for comparable products</p>
+                  <p className="text-xs text-sand mb-2">Search marketplaces for comparable products</p>
                   <ShoppingLinks productName={`${product.category || product.name} healthier`} variant="compact" />
                 </div>
               </div>

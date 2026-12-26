@@ -35,13 +35,13 @@ export default function OverviewTab({ analysis }: Props) {
           <p className="text-sm leading-relaxed" style={{ color: 'var(--foreground)' }}>{s.summary}</p>
           {s.recommendation && (
             <div className="mt-3 px-3 py-2 rounded-xl" style={{ background: 'rgba(61,92,46,0.08)', border: '1px solid rgba(61,92,46,0.15)' }}>
-              <p className="text-[11px] font-bold uppercase tracking-wide mb-1" style={{ color: 'var(--moss)' }}>Verdict</p>
+              <p className="text-xs font-bold uppercase tracking-wide mb-1" style={{ color: 'var(--moss)' }}>Verdict</p>
               <p className="text-sm" style={{ color: 'var(--foreground)' }}>{s.recommendation}</p>
             </div>
           )}
           {s.confidence && s.confidence !== 'high' && (
             <div className="mt-3 px-3 py-2 rounded-xl" style={{ background: 'rgba(196,113,74,0.08)', border: '1px solid rgba(196,113,74,0.15)' }}>
-              <p className="text-[11px]" style={{ color: 'var(--clay)' }}>
+              <p className="text-xs" style={{ color: 'var(--clay)' }}>
                 {s.confidence === 'medium' ? 'Some fields were unreadable — verify manually' : 'Low confidence result'}
               </p>
             </div>
@@ -99,12 +99,12 @@ export default function OverviewTab({ analysis }: Props) {
                 <div className="flex-1">
                   <span className="text-xs font-medium" style={{ color: 'var(--foreground)' }}>{ing.ingredient}</span>
                   {ing.concern && (
-                    <p className="text-[10px] mt-0.5" style={{ color: ing.status === 'harmful' ? 'var(--risk-red)' : 'var(--clay)' }}>
+                    <p className="text-xs mt-0.5" style={{ color: ing.status === 'harmful' ? 'var(--risk-red)' : 'var(--clay)' }}>
                       {ing.concern}
                     </p>
                   )}
                   {ing.recommendation && (
-                    <p className="text-[10px] mt-0.5" style={{ color: 'var(--moss)' }}>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--moss)' }}>
                       {ing.recommendation}
                     </p>
                   )}
@@ -178,12 +178,12 @@ export default function OverviewTab({ analysis }: Props) {
             )}
             {s.safe_consumption.notes && (
               <div className="pt-2 mt-2 border-t" style={{ borderColor: 'var(--card-border)' }}>
-                <p className="text-[11px] leading-relaxed" style={{ color: 'var(--muted-2)' }}>{s.safe_consumption.notes}</p>
+                <p className="text-xs leading-relaxed" style={{ color: 'var(--muted-2)' }}>{s.safe_consumption.notes}</p>
               </div>
             )}
             {s.safe_consumption.personalized_for_user && (
               <div className="pt-2 mt-2 border-t rounded-xl p-3" style={{ borderColor: 'var(--card-border)', background: 'rgba(61,92,46,0.05)' }}>
-                <p className="text-[11px] font-bold mb-1" style={{ color: 'var(--moss)' }}>Personalised for you</p>
+                <p className="text-xs font-bold mb-1" style={{ color: 'var(--moss)' }}>Personalised for you</p>
                 <p className="text-xs" style={{ color: 'var(--foreground)' }}>{s.safe_consumption.personalized_for_user}</p>
               </div>
             )}
@@ -202,8 +202,8 @@ export default function OverviewTab({ analysis }: Props) {
               const isBad = lower.startsWith('high') || lower.startsWith('very high')
               return (
                 <div key={key} className="flex items-start gap-3 py-2 border-b last:border-0" style={{ borderColor: 'var(--card-border)' }}>
-                  <span className="text-[11px] w-14 font-semibold capitalize flex-shrink-0" style={{ color: 'var(--muted-2)' }}>{key}</span>
-                  <span className="text-[11px]" style={{ color: isGood ? 'var(--moss)' : isBad ? 'var(--risk-red)' : 'var(--foreground)' }}>{val}</span>
+                  <span className="text-xs w-14 font-semibold capitalize flex-shrink-0" style={{ color: 'var(--muted-2)' }}>{key}</span>
+                  <span className="text-xs" style={{ color: isGood ? 'var(--moss)' : isBad ? 'var(--risk-red)' : 'var(--foreground)' }}>{val}</span>
                 </div>
               )
             })}
@@ -221,7 +221,7 @@ export default function OverviewTab({ analysis }: Props) {
           <Shield size={20} aria-hidden="true" />
           <div>
             <p className="font-bold">FSSAI Compliance</p>
-            <p className="text-[11px] opacity-80">
+            <p className="text-xs opacity-80">
               {s.fssai_compliance === 'compliant'
                 ? 'No compliance concerns detected'
                 : 'Possible FSSAI compliance concern — verify label'}
@@ -239,8 +239,8 @@ function MiniStat({ label, score }: { label: string; score?: number }) {
   return (
     <div>
       <div className="flex justify-between mb-1">
-        <span className="text-[11px]" style={{ color: 'var(--muted-2)' }}>{label}</span>
-        <span className="text-[11px] font-bold" style={{ color }}>{sc}/10</span>
+        <span className="text-xs" style={{ color: 'var(--muted-2)' }}>{label}</span>
+        <span className="text-xs font-bold" style={{ color }}>{sc}/10</span>
       </div>
       <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'color-mix(in oklab, var(--card-border), transparent 50%)' }}>
         <div className="h-full rounded-full transition-all duration-700" style={{ width: `${sc * 10}%`, backgroundColor: color }} />
@@ -252,7 +252,7 @@ function MiniStat({ label, score }: { label: string; score?: number }) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="text-[11px] font-bold w-20 flex-shrink-0 pt-0.5" style={{ color: 'var(--muted-2)' }}>{label}</span>
+      <span className="text-xs font-bold w-20 flex-shrink-0 pt-0.5" style={{ color: 'var(--muted-2)' }}>{label}</span>
       <span className="text-sm" style={{ color: 'var(--foreground)' }}>{value}</span>
     </div>
   )

@@ -1,5 +1,14 @@
 # NutriScan — Signal Studio design system
 
+> **Current state (2026-12-26):** the live UI is the light, calm sage/cream system
+> (`src/app/globals.css`: `--canvas:#f7f5ee`, `--cream:#22392e` ink, `--clay:#c96f4a`,
+> `--moss:#4d8a5a`, original BIO-YOU logo), not the carbon-black palette described in the
+> historical 2026-08-31 section below, which is kept as a record. The 2026-12-26
+> design-polish pass added: OG/Twitter preview metadata, one-line buttons, no sideways
+> page scroll, slashed-zero mono numerals, `100svh` screens, a single 3px focus ring,
+> 12px text floor, word+icon+colour verdicts, tinted shadows, eased hero gradient,
+> continuous motion, avatar-stack/highlight/hanging-quote utilities.
+
 This document describes the production UI shipped in the 2026-08-31 redesign. It replaces the former HealthOX organic-minimalism direction while preserving all existing product flows, data sources, routes, scoring, authentication, and affiliate behavior.
 
 ## Product principles

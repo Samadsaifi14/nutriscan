@@ -31,7 +31,7 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return this.props.fallback ?? (
-        <div className="page px-page" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 16, minHeight: '100dvh' }}>
+        <div className="page px-page" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 16, minHeight: '100svh' }}>
           <div className="empty-state__icon" style={{ fontSize: 32 }}>!</div>
           <h2 className="text-h2">Something went wrong</h2>
           <p className="text-sm text-sand" style={{ maxWidth: 300 }}>

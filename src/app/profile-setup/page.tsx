@@ -174,7 +174,7 @@ export default function ProfileSetup() {
             {preview && (
               <div className='card' role='status' style={{ background: 'var(--moss-bg)' }}>
                 <p className='text-sm'><strong>BMI {preview.bmi}</strong> ({preview.bmi_category}) · <strong>BMR {preview.bmr} kcal/day</strong> · daily need ≈ {preview.tdee} kcal · goal {preview.daily_calorie_goal} kcal</p>
-                <p className='text-[11px] text-sand'>{preview.formula}</p>
+                <p className='text-xs text-sand'>{preview.formula}</p>
               </div>
             )}
             <label className='row--md text-sm' style={{ cursor: 'pointer', alignItems: 'flex-start' }}>
@@ -194,7 +194,7 @@ export default function ProfileSetup() {
                 <div className={`toggle ${diet === opt.value ? 'toggle--on' : ''}`}><div className='toggle__knob' /></div>
                 <div>
                   <p className='text-sm font-semibold' style={{ color: 'var(--cream)' }}>{opt.label}</p>
-                  <p className='text-[11px] text-sand'>{opt.desc}</p>
+                  <p className='text-xs text-sand'>{opt.desc}</p>
                 </div>
               </button>
             ))}
@@ -216,13 +216,13 @@ export default function ProfileSetup() {
                 <span className='text-sm'>{c.label}</span>
               </div>
             ))}
-            <p className='text-[11px] text-sand mt-1'>You can skip this and add more later.</p>
+            <p className='text-xs text-sand mt-1'>You can skip this and add more later.</p>
           </div>
         )}
 
         {current.key === 'more' && (
           <div className='stack--md'>
-            <p className='text-[11px] font-bold text-sand uppercase tracking-wide'>Optional — fine-tune anytime</p>
+            <p className='text-xs font-bold text-sand uppercase tracking-wide'>Optional — fine-tune anytime</p>
             <div className='input-group'>
               <label className='text-xs text-sand' style={{ marginBottom: 4 }}>Ethnicity / Region</label>
               <select className='input' value={(form.ethnicity as string) ?? ''} onChange={(e) => setForm({ ...form, ethnicity: e.target.value })}>

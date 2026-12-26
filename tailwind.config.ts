@@ -62,7 +62,7 @@ const config: Config = {
         slideUp: { from: { opacity: '0', transform: 'translateY(12px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
       },
       animation: {
-        grain: 'grainShift 8s steps(10) infinite',
+        grain: 'grainShift 8s ease-in-out infinite',
         'fade-in': 'fadeIn 0.4s ease-out both',
         'scale-in': 'scaleIn 0.3s cubic-bezier(0.16,1,0.3,1) both',
         'slide-up': 'slideUp 0.45s cubic-bezier(0.16,1,0.3,1) both',

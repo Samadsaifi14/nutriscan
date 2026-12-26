@@ -8,7 +8,7 @@ type Size = "xs" | "sm" | "md" | "lg" | "xl";
 
 const SIZES: Record<Size, number> = { xs: 32, sm: 44, md: 64, lg: 84, xl: 128 };
 const FONT: Record<Size, string> = {
-  xs: "text-[10px]",
+  xs: "text-xs",
   sm: "text-xs",
   md: "text-body",
   lg: "text-h3",

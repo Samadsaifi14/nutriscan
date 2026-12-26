@@ -65,7 +65,7 @@ export default function Insights() {
                   transition: 'height 0.5s',
                 }} />
               </div>
-              <span className="scroll-card__name" style={{ textAlign: 'center', fontSize: 10 }}>{day}</span>
+              <span className="scroll-card__name" style={{ textAlign: 'center', fontSize: 12 }}>{day}</span>
             </div>
           ))
         })()}
