@@ -2,6 +2,7 @@
 // Fetches similar products, scores them, ranks by health score
 
 import { scoreProduct, type NutritionPer100g, type HealthScoreResult } from '@/lib/health-engine'
+import { rankAlternatives } from '@/lib/nutrient-vector'
 
 export interface AlternativeProduct {
   barcode: string
@@ -24,6 +25,9 @@ export interface AlternativeProduct {
   grade: string
   nova_group: number
   detected_additives: string[]
+  /** Cosine similarity of deterministic nutrient-profile vectors (not AI
+   *  embeddings); null when a label is too sparse to compare. */
+  nutrient_similarity?: number | null
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -428,11 +432,16 @@ export async function findHealthierAlternatives(
     }
   })
 
-  // 4. Filter to only better products and rank
-  const betterProducts = scoredProducts
-    .filter(p => p.score > currentScored.score) // Only better than current
-    .sort((a, b) => b.score - a.score) // Highest score first
+  // 4. Filter to only better products, then rank like-for-like first:
+  // deterministic nutrient-vector cosine similarity combined with the
+  // health score (src/lib/nutrient-vector.ts). Sparse labels fall back to
+  // score-only ranking with nutrient_similarity null — never fabricated.
+  const betterProducts = rankAlternatives(
+    currentProduct.nutrition_per_100g,
+    scoredProducts.filter(p => p.score > currentScored.score),
+  )
     .slice(0, maxAlternatives)
+    .map(r => ({ ...r.item, nutrient_similarity: r.similarity }))
 
   // 5. Generate "Why Better" comparison
   const whyBetter = generateWhyBetter(currentProductWithScore, betterProducts)

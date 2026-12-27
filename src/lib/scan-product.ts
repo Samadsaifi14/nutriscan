@@ -3,7 +3,8 @@ import { analyzeBarcode, inferCategory } from './barcode-intelligence'
 import { formatProduct, cacheProduct, searchIndianProductWeb, estimateProductWithAI, parseNum, parseSodium, parseList, extractNutrition } from './scan-helpers'
 import { fillNutritionIfMissing, getCategoryNutrition } from './nutrition-helpers'
 import { scrapeOffEnrichment } from './scraper-client'
-import { TtlCache } from './product-cache'
+import { getCacheStore } from './cache-store'
+import { PRODUCT_CACHE_TTL_MS } from './product-cache'
 
 type Confidence = 'exact' | 'high' | 'estimated' | 'low' | 'none'
 
@@ -33,24 +34,26 @@ const TIME_BUDGET_MS = 7500
 // barcode share one pipeline run. Estimated/low/not-found results are never
 // cached, so a later scan can still find better data. No personal data is
 // involved — the result is identical for every user.
-const productLookupCache = new TtlCache<ScanLookupResult>()
+// Cache layer: Upstash Redis (REST) when its env vars are set, in-process
+// TTL otherwise — see src/lib/cache-store.ts and docs/DATABASE_ARCHITECTURE.md.
 const inFlightLookups = new Map<string, Promise<ScanLookupResult>>()
 
 export function invalidateProductCache(barcode: string): void {
-  productLookupCache.delete(barcode?.trim())
+  const key = barcode?.trim()
+  if (key) void getCacheStore().delete(`barcode:${key}`)
 }
 
 export async function lookupBarcode(barcode: string): Promise<ScanLookupResult> {
   const key = barcode?.trim()
   if (!key || key.length < 6) return lookupBarcodeUncached(barcode)
-  const cached = productLookupCache.get(key)
+  const cached = await getCacheStore().get<ScanLookupResult>(`barcode:${key}`)
   if (cached) return cached
   const inFlight = inFlightLookups.get(key)
   if (inFlight) return inFlight
   const promise = lookupBarcodeUncached(key)
     .then((result) => {
       if (result.success && (result.confidence === 'exact' || result.confidence === 'high')) {
-        productLookupCache.set(key, result)
+        void getCacheStore().set(`barcode:${key}`, result, PRODUCT_CACHE_TTL_MS)
       }
       return result
     })
