@@ -1,7 +1,9 @@
 // nutrition-helpers.ts
 // fillNutritionIfMissing — single helper used by scan layers 3-7
-// Groq (json_object) → Gemini 2.5 Flash → static keyword map (65 categories)
+// Groq (json_object) → Gemini (GEMINI_MODEL, default gemini-3.5-flash-lite) → static keyword map (65 categories)
 // ALWAYS runs if we have a product name — does NOT require offFallback
+
+import { GEMINI_MODEL } from "./gemini";
 
 export interface NutritionValues {
   calories: number | null;
@@ -368,7 +370,7 @@ Return ONLY valid JSON: {"calories":0,"protein":0,"carbohydrates":0,"fat":0,"sat
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${key}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

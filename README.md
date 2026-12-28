@@ -33,7 +33,7 @@ AI-powered food health advisor for India. Scan barcodes or nutrition labels, get
 
 - Next.js 14 (App Router), TypeScript, Tailwind CSS
 - Supabase (PostgreSQL: relational + JSONB documents + pg_trgm search + BRIN time-series + pgvector-ready nutrient vectors + Storage), optional Upstash Redis cache (in-process TTL fallback), NextAuth (Google)
-- Gemini, Groq, Open Food Facts, Resend
+- Gemini (`gemini-3.5-flash-lite` for text + vision OCR, overridable via `GEMINI_MODEL`), Groq, Open Food Facts, Resend
 
 ## Setup
 

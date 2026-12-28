@@ -57,7 +57,7 @@ _Project configuration, source map, and implementation patterns_
 | `src/lib/scan-helpers.ts` | `orchestrateLookup()` — 6-step lookup chain |
 | `src/lib/openfoodfacts.ts` | OFF API, UPC Item DB, Tavily search clients |
 | `src/lib/barcode-intelligence.ts` | 70+ Indian brand prefix mappings |
-| `src/lib/gemini.ts` | Gemini 2.5 Flash client — vision + OCR |
+| `src/lib/gemini.ts` | Gemini client (`gemini-3.5-flash-lite` default, `GEMINI_MODEL` override) — vision + OCR + text |
 | `src/lib/groq.ts` | Groq client initialisation |
 | `src/lib/groq-ai.ts` | Prompt builders for analysis, alternatives, child safety |
 

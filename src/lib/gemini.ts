@@ -24,8 +24,12 @@ const DEFAULTS: Required<Omit<GeminiConfig, 'model'>> = {
   maxRetries:  1,
 }
 
-const TEXT_MODEL   = 'gemini-2.5-flash'
-const VISION_MODEL = 'gemini-2.0-flash'
+// Single model for text + vision. The previous 2.5/2.0 Flash defaults are
+// retired for new API users (404), so the default is gemini-3.5-flash-lite;
+// override per deployment with GEMINI_MODEL if Google retires this one too.
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+const TEXT_MODEL   = GEMINI_MODEL
+const VISION_MODEL = GEMINI_MODEL
 const BASE_URL     = 'https://generativelanguage.googleapis.com/v1beta/models'
 
 function getApiKey(): string {

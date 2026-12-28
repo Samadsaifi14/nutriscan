@@ -475,7 +475,7 @@ Supabase (ap-south-1 — Mumbai region)
 └── Realtime — pending_scans subscription (recommended)
 External Services
 
-├── Google Gemini 2.5 Flash — vision OCR
+├── Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`, `GEMINI_MODEL` override) — vision OCR + text
 
 ├── Groq (llama-3.1-8b-instant) — text analysis
 

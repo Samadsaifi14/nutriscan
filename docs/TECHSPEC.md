@@ -15,7 +15,7 @@ _Technical Specification · v1.0_
 | Database | Supabase PostgreSQL | Managed Postgres + RLS + Auth + Storage |
 | ORM | None (raw Supabase JS SDK v2) | Sufficient complexity, avoids ORM overhead |
 | Auth | NextAuth v4 + Google OAuth + JWT | Familiar, well-tested, Supabase-compatible |
-| AI — Vision | Google Gemini 2.5 Flash | Best-in-class OCR on Indian food labels |
+| AI — Vision | Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) | OCR on Indian food labels; model overridable via `GEMINI_MODEL` |
 | AI — Analysis | Groq llama-3.1-8b-instant | Sub-second inference, low cost, fallback-safe |
 | Email | Resend + @react-email | Reliable delivery, React template authoring |
 | Deployment | Vercel | Zero-config Next.js, edge functions, cron |
@@ -197,7 +197,7 @@ Scoring weights:
 
 Both AI calls are optional. Score is complete without them.
 
-**Gemini 2.5 Flash** (vision):
+**Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, text + vision; `GEMINI_MODEL` env override):
 - Input: base64 product image or nutrition label photo
 - Output: extracted ingredient text, nutrition values in FSSAI format
 - Fallback: deterministic OCR parser in `indian-label-parser.ts`
@@ -264,6 +264,7 @@ Conflict resolution: server wins. If product was deleted while offline, log is d
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | `lib/supabase.ts` | Safe to expose |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | `lib/supabaseAdmin.ts` | Never client-side |
 | `GEMINI_API_KEY` | Yes | `lib/gemini.ts` | |
+| `GEMINI_MODEL` | No | `lib/gemini.ts` | Defaults to `gemini-3.5-flash-lite` |
 | `GROQ_API_KEY` | Yes | `lib/groq.ts` | |
 | `TAVILY_API_KEY` | Yes | `lib/openfoodfacts.ts` | |
 | `RESEND_API_KEY` | Yes | email routes | |

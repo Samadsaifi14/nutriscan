@@ -18,7 +18,7 @@ _v1.0 · Updated June 2026_
 - [x] Graceful AI degradation — deterministic result always returned
 
 ### AI Features
-- [x] Gemini 2.5 Flash — product photo OCR, nutrition label extraction
+- [x] Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) — product photo OCR, nutrition label extraction
 - [x] Groq llama-3.1-8b-instant — ingredient classification, personalised warnings
 - [x] Token budget management — prevents Gemini overload errors
 - [x] Vision/text API separation — reduces per-call token usage

@@ -1,9 +1,10 @@
 // scorer.ts
 // Deterministic scoring (always runs) + optional AI enhancement
-// Gemini 2.5 Flash primary, Groq fallback for AI summary text
+// Gemini (GEMINI_MODEL, default gemini-3.5-flash-lite) primary, Groq fallback for AI summary text
 // Exports both sync scoreProduct (backward compat) and async analyzeProduct (new AI-enhanced)
 
 import { detectAdditives, summariseRisk, type DetectedAdditive, type RiskLevel } from "./additives-db";
+import { GEMINI_MODEL } from "../gemini";
 
 // ─── Types (old, backward-compat) ────────────────────────────────────────────
 
@@ -384,7 +385,7 @@ Be accurate and specific. Do NOT invent positives if there are none. Do NOT repe
     const geminiKey = process.env.GEMINI_API_KEY;
     if (geminiKey) {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${geminiKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
